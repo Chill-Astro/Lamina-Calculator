@@ -36,7 +36,7 @@ Categories :
 
 ## How do I Install Scripties?
 
-- Go to [Lamina ✦ Modules Repo](https://github.com/Chill-Astro/Lamina-Modules-Repo).
+- Go to [Lamina ✦ Modules Repo](https://chill-astro.github.io/Lamina-Modules-Repo) ( [Github Version](https://github.com/Chill-Astro/Lamina-Modules-Repo) )
 - Download your Desired Mod, a `.lamina` File.
 - Go to Menu > Press `+ Add` and Add the File from the Popup!
 
@@ -156,7 +156,7 @@ Features :
 
 - Fork [Lamina ✦ Modules Template](https://github.com/Chill-Astro/Lamina-Modules-Template).
 - Sample Code is Given. Modify as you Need.
-- I will add you to the Lamina ✦ Modules Repo
+- I will add you to the Lamina ✦ Modules Repo.
 
 ---
 
