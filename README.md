@@ -154,7 +154,7 @@ Features :
 
 ## Contributing Mods :
 
-- Fork [Lamina ✦ Modules Template](https://github.com/Chill-Astro/Lamina-Modules-Template).
+- Fork [Lamina ✦ Modules Template](https://github.com/Chill-Astro/Lamina-Module-Template).
 - Sample Code is Given. Modify as you Need.
 - I will add you to the Lamina ✦ Modules Repo.
 
