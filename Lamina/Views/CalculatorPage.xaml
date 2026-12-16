@@ -499,7 +499,7 @@
                 Grid.RowSpan="3"
                 Grid.Column="1"
                 Margin="0,-52,0,0"
-                Padding="10"
+                Padding="14,18,14,10"
                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1,0,0,0"
@@ -509,17 +509,36 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!--  Header  -->
-                    <TextBlock
+                    <!--  History Title Bar  -->
+                    <Grid
+                        x:Name="HistoryHeader"
                         Grid.Row="0"
                         Margin="0,0,0,10"
-                        HorizontalAlignment="Left"
-                        FontSize="18"
-                        FontWeight="SemiBold"
-                        Text="History" />
+                        ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="18"
+                                FontWeight="SemiBold"
+                                Text="History" />
+                        </StackPanel>
+                        <Button
+                            x:Name="ClearHistorySidebarButton"
+                            Grid.Column="1"
+                            Width="40"
+                            Height="28"
+                            MinWidth="0"
+                            MinHeight="0"
+                            Margin="0"
+                            Padding="0"
+                            Click="ClearHistoryButton_Click"
+                            Style="{StaticResource AccentButtonStyle}"
+                            AutomationProperties.Name="Delete history">
+                            <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="14" Glyph="&#xE74D;" />
+                        </Button>
+                    </Grid>
 
                     <!--  History List  -->
                     <ScrollViewer
@@ -557,7 +576,7 @@
                                             Tag="{Binding}"
                                             AutomationProperties.Name="Use">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE8E5;" />
+                                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE751;" />
                                                 <TextBlock VerticalAlignment="Center" Text="Use" />
                                             </StackPanel>
                                         </Button>
@@ -568,36 +587,29 @@
                     </ScrollViewer>
 
                     <!--  Empty State  -->
-                    <TextBlock
+                    <StackPanel
                         x:Name="NoHistorySidebarText"
                         Grid.Row="1"
-                        Margin="5"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        FontSize="12"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="12"
                         IsHitTestVisible="False"
-                        Text="Aww no History? Let's Make some! :)"
-                        TextWrapping="WrapWholeWords"
-                        Visibility="Collapsed" />
+                        Visibility="Collapsed">
+                        <FontIcon
+                            HorizontalAlignment="Center"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            FontSize="64"
+                            Glyph="&#xE81C;"
+                            Foreground="{ThemeResource AccentButtonBackground}"
+                            Opacity="0.7" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            FontSize="18"
+                            Opacity="0.65"
+                            Text="No History Yet!"
+                            TextAlignment="Center" />
+                    </StackPanel>
 
-                    <!--  Delete Button at Bottom  -->
-                    <Button
-                        Grid.Row="2"
-                        Margin="0,10,0,0"
-                        Padding="1"
-                        HorizontalAlignment="Right"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="ClearHistoryButton_Click"
-                        Content="&#xe74d;"
-                        CornerRadius="3"
-                        FontFamily="{StaticResource SymbolThemeFontFamily}"
-                        FontSize="16">
-                        <Button.Resources>
-                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
-                            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent" />
-                        </Button.Resources>
-                    </Button>
                 </Grid>
             </Border>
             <TeachingTip
@@ -608,5 +620,6 @@
                 Subtitle="The result has been copied to the clipboard."
                 Target="{x:Bind CopyButton}" />
         </Grid>
+
     </Grid>
 </Page>

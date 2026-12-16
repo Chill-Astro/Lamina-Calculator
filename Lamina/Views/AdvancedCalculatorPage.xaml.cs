@@ -29,6 +29,7 @@ public sealed partial class AdvancedCalculatorPage : Page
     {
         ViewModel = App.GetService<AdvancedCalculatorViewModel>();
         InitializeComponent();
+
         this.Loaded += (s, e) => this.Focus(FocusState.Programmatic);
         this.SizeChanged += AdvancedCalculatorPage_SizeChanged;
         ViewModel.PropertyChanged += (s, e) =>
@@ -45,12 +46,11 @@ public sealed partial class AdvancedCalculatorPage : Page
     private void AdvancedCalculatorPage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         const double WideWindowThreshold = 600;
-        
         if (e.NewSize.Width >= WideWindowThreshold)
         {
             HistorySidebar.Visibility = Visibility.Visible;
-            // Adaptive width: 200px minimum, up to 280px based on window width
-            double sidebarWidth = Math.Min(280, Math.Max(200, e.NewSize.Width * 0.25));
+            // Adaptive width: 240px minimum, up to 320px based on window width
+            double sidebarWidth = Math.Min(320, Math.Max(240, e.NewSize.Width * 0.30));
             HistorySidebarColumn.Width = new GridLength(sidebarWidth);
             HistoryButton.Visibility = Visibility.Collapsed;
         }
@@ -69,13 +69,16 @@ public sealed partial class AdvancedCalculatorPage : Page
         // Show/hide empty state
         if (ViewModel.CalculationHistory == null || ViewModel.CalculationHistory.Count == 0)
         {
+            HistoryHeader.Visibility = Visibility.Visible;
             NoHistorySidebarText.Visibility = Visibility.Visible;
             HistoryScrollViewer.Visibility = Visibility.Collapsed;
+            ClearHistorySidebarButton.Visibility = Visibility.Visible;
         }
         else
         {
             NoHistorySidebarText.Visibility = Visibility.Collapsed;
             HistoryScrollViewer.Visibility = Visibility.Visible;
+            ClearHistorySidebarButton.Visibility = Visibility.Visible;
         }
     }
 
@@ -333,40 +336,23 @@ public sealed partial class AdvancedCalculatorPage : Page
         CopyNotification.IsOpen = false;
     }
 
-    private async void OpenHistoryDialog()
+    private void OpenHistoryDialog()
     {
         if (_isDialogOpen) return;
         _isDialogOpen = true;
 
-        try
+        var historyPage = new HistoryPage();
+        historyPage.SetHistory(ViewModel.CalculationHistory.ToList());
+        historyPage.HorizontalAlignment = HorizontalAlignment.Stretch;
+        historyPage.VerticalAlignment = VerticalAlignment.Stretch;
+        historyPage.HistoryItemSelected += (result) =>
         {
-            var historyPage = new HistoryPage();
-            historyPage.SetHistory(ViewModel.CalculationHistory.ToList());
-            historyPage.HorizontalAlignment = HorizontalAlignment.Stretch;
-            historyPage.VerticalAlignment = VerticalAlignment.Stretch;
-            historyPage.HistoryItemSelected += (result) =>
-            {
-                ViewModel.DisplayText = result;
-                ViewModel.CursorPosition = result.Length;
-            };
-            var dialog = new ContentDialog
-            {
-                Content = historyPage,
-                CloseButtonText = "Close",
-                XamlRoot = this.XamlRoot,
-                RequestedTheme = this.RequestedTheme,
-                MaxWidth = 600,
-                MaxHeight = 300,
-                MinHeight = 300,
-                VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                CloseButtonStyle = (Style)Application.Current.Resources["AccentDismissDialogButtonStyle"],
-                Padding = new Thickness(20),
-            };
-
-            await dialog.ShowAsync();
-        }
-        finally
+            ViewModel.DisplayText = result;
+            ViewModel.CursorPosition = result.Length;
+        };
+        historyPage.HistoryCleared += () => ViewModel.CalculationHistory.Clear();
+        var shell = App.MainWindow.Content as ShellPage;
+        if (shell == null || !shell.ShowHistorySheet(historyPage, () => _isDialogOpen = false))
         {
             _isDialogOpen = false;
         }

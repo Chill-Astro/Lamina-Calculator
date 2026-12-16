@@ -5,11 +5,13 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.System;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 using System.Text.Json;
+using System;
 
 namespace Lamina.Views;
 
@@ -17,6 +19,9 @@ public sealed partial class ShellPage : Page
 {
     public ShellViewModel ViewModel { get; }
     private static bool _startupUpdateCheckStarted;
+    private bool _isHistorySheetOpen;
+    private bool _isHistorySheetClosing;
+    private Action _historySheetClosed;
 
     public ShellPage(ShellViewModel viewModel)
     {
@@ -53,6 +58,89 @@ public sealed partial class ShellPage : Page
     private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
     {
         App.AppTitlebar = AppTitleBarText as UIElement;
+    }
+
+    public bool ShowHistorySheet(HistoryPage historyPage, Action closed)
+    {
+        if (_isHistorySheetOpen) return false;
+
+        _isHistorySheetOpen = true;
+        _isHistorySheetClosing = false;
+        _historySheetClosed = closed;
+        HistorySheetPanel.Width = Math.Min(520, ShellRoot.ActualWidth);
+        historyPage.Height = HistorySheetPanel.Height - 32;
+        historyPage.Width = Math.Max(0, HistorySheetPanel.Width - 40);
+        historyPage.CloseRequested += CloseHistorySheet;
+        HistorySheetContentHost.Content = historyPage;
+        HistorySheetTransform.Y = Math.Max(HistorySheetPanel.ActualHeight, 420);
+        HistorySheetOverlay.Visibility = Visibility.Visible;
+        HistorySheetOverlay.IsHitTestVisible = true;
+        AnimateHistorySheet(0, closeWhenComplete: false);
+        return true;
+    }
+
+    public void CloseHistorySheet()
+    {
+        if (!_isHistorySheetOpen || _isHistorySheetClosing) return;
+
+        _isHistorySheetClosing = true;
+        AnimateHistorySheet(Math.Max(HistorySheetPanel.ActualHeight, 420), closeWhenComplete: true);
+    }
+
+    private void AnimateHistorySheet(double toY, bool closeWhenComplete)
+    {
+        var animation = new DoubleAnimation
+        {
+            From = HistorySheetTransform.Y,
+            To = toY,
+            Duration = new Duration(TimeSpan.FromMilliseconds(260)),
+            EasingFunction = new CubicEase
+            {
+                EasingMode = closeWhenComplete ? EasingMode.EaseIn : EasingMode.EaseOut
+            }
+        };
+        Storyboard.SetTarget(animation, HistorySheetTransform);
+        Storyboard.SetTargetProperty(animation, "Y");
+
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(animation);
+        if (closeWhenComplete)
+        {
+            storyboard.Completed += (sender, args) =>
+            {
+                HistorySheetOverlay.Visibility = Visibility.Collapsed;
+                HistorySheetOverlay.IsHitTestVisible = false;
+                HistorySheetContentHost.Content = null;
+                _isHistorySheetOpen = false;
+                _isHistorySheetClosing = false;
+                var closed = _historySheetClosed;
+                _historySheetClosed = null;
+                closed?.Invoke();
+            };
+        }
+        storyboard.Begin();
+    }
+
+    private void HistorySheetBackdrop_Tapped(object sender, TappedRoutedEventArgs e) => CloseHistorySheet();
+
+    private void ShellRoot_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!_isHistorySheetOpen) return;
+
+        HistorySheetPanel.Width = Math.Min(520, e.NewSize.Width);
+        if (HistorySheetContentHost.Content is FrameworkElement historyContent)
+        {
+            historyContent.Width = Math.Max(0, HistorySheetPanel.Width - 40);
+        }
+    }
+
+    private void ShellPage_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (_isHistorySheetOpen && e.Key == VirtualKey.Escape)
+        {
+            CloseHistorySheet();
+            e.Handled = true;
+        }
     }
 
     private void NavigationViewControl_DisplayModeChanged(NavigationView sender, NavigationViewDisplayModeChangedEventArgs args)

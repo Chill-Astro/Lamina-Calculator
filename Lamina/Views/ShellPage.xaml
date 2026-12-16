@@ -9,6 +9,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Background="{x:Null}"
     Loaded="OnLoaded"
+    PreviewKeyDown="ShellPage_PreviewKeyDown"
     mc:Ignorable="d">
 
     <Page.Transitions>
@@ -21,7 +22,7 @@
         <FontFamily x:Key="Lamina_Icons">ms-appx:///Assets/Fonts/Lamina_Fonts.ttf#Lamina_Fonts</FontFamily>
     </Page.Resources>
 
-    <Grid Background="Transparent">
+    <Grid x:Name="ShellRoot" Background="Transparent" SizeChanged="ShellRoot_SizeChanged">
         <Grid
             x:Name="AppTitleBar"
             Height="{Binding ElementName=NavigationViewControl, Path=CompactPaneLength}"
@@ -186,5 +187,34 @@
                 <Frame x:Name="NavigationFrame" />
             </Grid>
         </NavigationView>
+
+        <Grid
+            x:Name="HistorySheetOverlay"
+            Canvas.ZIndex="2"
+            Background="#99000000"
+            IsHitTestVisible="False"
+            Visibility="Collapsed">
+            <Border
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Background="Transparent"
+                Tapped="HistorySheetBackdrop_Tapped" />
+            <Border
+                x:Name="HistorySheetPanel"
+                Width="520"
+                Height="420"
+                MaxWidth="520"
+                MaxHeight="560"
+                Padding="20,16,20,16"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                CornerRadius="16,16,0,0">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="HistorySheetTransform" Y="420" />
+                </Border.RenderTransform>
+                <ContentControl x:Name="HistorySheetContentHost" />
+            </Border>
+        </Grid>
     </Grid>
 </Page>

@@ -14,84 +14,117 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--  Title and Clear Button  -->
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
+        <StackPanel
+            Grid.Row="0"
+            Margin="0,0,0,10"
+            HorizontalAlignment="Center">
             <TextBlock
-                Grid.Column="0"
-                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
                 FontSize="20"
                 FontWeight="SemiBold"
                 Text="History" />
-            <Button
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                Click="ClearHistoryButton_Click"
-                Content="&#xe74d;"
-                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                Style="{StaticResource AccentButtonStyle}" />
-        </Grid>
+        </StackPanel>
 
-        <!--  History List  -->
-        <Grid Grid.Row="1">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                <StackPanel>
-                    <!--  The No History Text from FOSS Root Checker  -->
-                    <TextBlock
-                        x:Name="NoHistoryText"
-                        Margin="10"
-                        HorizontalAlignment="Center"
-                        FontSize="12"
-                        Text="Aww no History? Let's Make some! :)"
-                        Visibility="Collapsed" />
+        <Grid Grid.Row="1" VerticalAlignment="Stretch">
+            <ScrollViewer
+                x:Name="HistoryScrollViewer"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <ListView
+                    x:Name="HistoryList"
+                    MaxHeight="500"
+                    SelectionMode="None">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Margin="5"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Left"
+                                    FontSize="16"
+                                    Text="{Binding}"
+                                    TextAlignment="Left"
+                                    TextWrapping="Wrap" />
 
-                    <ListView
-                        x:Name="HistoryList"
-                        MaxHeight="500"
-                        SelectionMode="None">
-                        <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <TextBlock
-                                        Grid.Column="0"
-                                        Margin="5"
-                                        VerticalAlignment="Center"
-                                        FontSize="16"
-                                        Text="{Binding}"
-                                        TextWrapping="Wrap" />
-
-                                    <Button
-                                        Grid.Column="1"
-                                        Margin="5"
-                                        Padding="12,6"
-                                        VerticalAlignment="Center"
-                                        Click="UseHistoryButton_Click"
-                                        FontSize="12"
-                                        Style="{StaticResource AccentButtonStyle}"
-                                        Tag="{Binding}"
-                                        AutomationProperties.Name="Use">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE8E5;" />
-                                            <TextBlock VerticalAlignment="Center" Text="Use" />
-                                        </StackPanel>
-                                    </Button>
-                                </Grid>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-                </StackPanel>
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="5"
+                                    Padding="12,6"
+                                    VerticalAlignment="Center"
+                                    Click="UseHistoryButton_Click"
+                                    FontSize="12"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Tag="{Binding}"
+                                    AutomationProperties.Name="Use">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE751;" />
+                                        <TextBlock VerticalAlignment="Center" Text="Use" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
             </ScrollViewer>
+
+            <StackPanel
+                x:Name="NoHistoryText"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False"
+                Spacing="12"
+                Visibility="Collapsed">
+                <FontIcon
+                    HorizontalAlignment="Center"
+                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                    FontSize="64"
+                    Glyph="&#xE81C;"
+                    Foreground="{ThemeResource AccentButtonBackground}"
+                    Opacity="0.7" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="18"
+                    Opacity="0.65"
+                    Text="No History Yet!"
+                    TextAlignment="Center" />
+            </StackPanel>
         </Grid>
+
+        <StackPanel
+            Grid.Row="2"
+            Margin="0,12,0,0"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Orientation="Horizontal"
+            Spacing="12">
+            <Button
+                Padding="12,6"
+                Click="ClearHistoryButton_Click"
+                Style="{StaticResource AccentButtonStyle}"
+                AutomationProperties.Name="Clear history">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE74D;" />
+                    <TextBlock VerticalAlignment="Center" Text="Clear" />
+                </StackPanel>
+            </Button>
+            <Button
+                Padding="12,6"
+                Click="CloseHistoryButton_Click"
+                Style="{StaticResource AccentButtonStyle}"
+                AutomationProperties.Name="Close history">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE711;" />
+                    <TextBlock VerticalAlignment="Center" Text="Close" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
     </Grid>
 </Page>

@@ -13,6 +13,8 @@ namespace Lamina.Views
     {
         private List<string> _history;
         public event Action<string> HistoryItemSelected;
+        public event Action HistoryCleared;
+        public event Action CloseRequested;
 
         public HistoryPage()
         {
@@ -34,6 +36,7 @@ namespace Lamina.Views
             // Clear the history list
             _history.Clear();
             UpdateHistoryDisplay();
+            HistoryCleared?.Invoke();
 
             // Also delete the history files
             try
@@ -57,6 +60,11 @@ namespace Lamina.Views
             }
         }
 
+        private void CloseHistoryButton_Click(object sender, RoutedEventArgs e)
+        {
+            CloseRequested?.Invoke();
+        }
+
         public void SetHistory(List<string> history)
         {
             _history = history ?? new List<string>();
@@ -69,10 +77,12 @@ namespace Lamina.Views
             {
                 NoHistoryText.Visibility = Visibility.Visible;
                 HistoryList.ItemsSource = null;
+                HistoryScrollViewer.Visibility = Visibility.Collapsed;
             }
             else
             {
                 NoHistoryText.Visibility = Visibility.Collapsed;
+                HistoryScrollViewer.Visibility = Visibility.Visible;
                 HistoryList.ItemsSource = null;
                 HistoryList.ItemsSource = _history;
             }
