@@ -162,16 +162,16 @@
                                 VerticalAlignment="Center"
                                 FontFamily="{StaticResource SymbolThemeFontFamily}"
                                 FontSize="16"
-                                Glyph="&#xE895;" />
+                                Glyph="&#xE8D8;" />
                             <TextBlock
                                 Grid.Column="1"
                                 VerticalAlignment="Center"
-                                Text="Check for Updates" />
+                                Text="Disable Update Check" />
                             <ToggleSwitch
                                 Grid.Column="2"
                                 MinWidth="0"
                                 Margin="0,-6,0,-6"
-                                IsOn="{x:Bind ViewModel.IsUpdateCheckEnabled, Mode=TwoWay}"
+                                IsOn="{x:Bind ViewModel.IsUpdateCheckEnabled, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}"
                                 OffContent=""
                                 OnContent="" />
                         </Grid>

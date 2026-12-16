@@ -109,9 +109,8 @@
         <ContentDialog
             x:Name="ResultDialog"
             Title="Conversion Result"
-            DefaultButton="Primary"
-            PrimaryButtonStyle="{StaticResource AccentDismissDialogButtonStyle}"
-            PrimaryButtonText="Close">
+            CloseButtonStyle="{StaticResource AccentDismissDialogButtonStyle}"
+            CloseButtonText="Close">
             <StackPanel Margin="0,10,0,0" Spacing="8">
                 <TextBlock
                     x:Name="ResultLabel"

@@ -1,10 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lamina.Contracts.Services;
+using Lamina.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Parlot.Fluent;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -14,6 +14,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
+using Windows.Storage;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Lamina.ViewModels;
@@ -24,6 +25,10 @@ public partial class SettingsViewModel : ObservableRecipient
     private readonly IMicaService _micaService;
     private readonly ILocalSettingsService _localSettingsService;
     private static readonly HttpClient _httpClient = new();
+    private const string PendingInstallerFlagKey = "PendingUpdateReady";
+    private const string PendingInstallerFileKey = "PendingUpdateFileName";
+    private const string PendingInstallerVersionKey = "PendingUpdateVersion";
+    private const string PendingInstallerHashKey = "PendingUpdateSha256";
 
     // Automatically gets App Version so I don't have to Increment EVERYTIME. Yaaaaaay! 🎉
     static PackageVersion pv = Package.Current.Id.Version;
@@ -101,7 +106,7 @@ public partial class SettingsViewModel : ObservableRecipient
                 Content = new TextBlock
                 {
                     // Bro took so long to Update his Licence! 💀
-                    Text = "MIT License\n\nCopyright (c) 2026 Chill-Astro Software\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+                    Text = "MIT License\n\nCopyright (c) 2027 Chill-Astro Software\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
                     TextWrapping = TextWrapping.Wrap,
                     FontSize = 13
                 }
@@ -173,18 +178,25 @@ public partial class SettingsViewModel : ObservableRecipient
     [RelayCommand]
     private Task CheckForUpdates() => CheckForUpdatesAsync(false);
 
-    public Task CheckForUpdatesOnStartupAsync() =>
-        IsUpdateCheckEnabled ? CheckForUpdatesAsync(true) : Task.CompletedTask;
+    public async Task CheckForUpdatesOnStartupAsync()
+    {
+        if (IsUpdateCheckEnabled)
+            await CheckForUpdatesAsync(true);
+        else
+            await TryResumePendingUpdateAsync(onlineLatestVersion: null);
+    }
 
     private async Task CheckForUpdatesAsync(bool isStartupCheck)
     {
         if (_isCheckingUpdates) return;
         _isCheckingUpdates = true;
+        Version? onlineLatestVersion = null;
 
         try
         {
             // Our centralized update endpoint!
             string jsonUrl = "https://chill-astro.github.io/assets/data/repo-data.json";
+
             // Local Server
             //string jsonUrl = "http://localhost:8000/assets/data/repo-data.json";
 
@@ -217,85 +229,103 @@ public partial class SettingsViewModel : ObservableRecipient
             if (!Version.TryParse(cleanVersion, out Version? latestVersion))
             {
                 if (isStartupCheck) return;
-                await DisplayDialog(
-                    "Update Check",
-                    "The Server Returned an Invalid Version Number! ¯\\_(ツ)_ /¯"
-                );
+                await ShowUpdaterMessageDialogAsync("\uE711", "Check Failed!");
                 return;
             }
+            onlineLatestVersion = latestVersion;
 
             Version currentVersion = Version.Parse(CurrentAppVersion);
 
+            if (latestVersion > currentVersion &&
+                (!Uri.TryCreate(setupUrl, UriKind.Absolute, out Uri? uri)
+                 || uri.Scheme != Uri.UriSchemeHttps
+                 || uri.Host != "github.com"
+                 || !uri.AbsolutePath.StartsWith(
+                     "/Chill-Astro/Lamina-Calculator/releases/download/",
+                     StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new Exception("Invalid installer URL.");
+            }
+
+            if (await TryResumePendingUpdateAsync(onlineLatestVersion))
+                return;
+
             if (latestVersion > currentVersion)
             {
-                // Make sure the installer URL points to our GitHub releases.
-                if (!Uri.TryCreate(setupUrl, UriKind.Absolute, out Uri? uri)
-                    || uri.Scheme != Uri.UriSchemeHttps
-                    || uri.Host != "github.com"
-                    || !uri.AbsolutePath.StartsWith(
-                        "/Chill-Astro/Lamina-Calculator/releases/download/",
-                        StringComparison.OrdinalIgnoreCase))
+                string safeLatestVersion = latestTag.Trim().TrimStart('v', 'V');
+                string existingInstallerPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    "Downloads",
+                    $"Lamina_{safeLatestVersion}_Update.exe");
+                bool existingInstallerIsValid = false;
+                if (File.Exists(existingInstallerPath))
                 {
-                    throw new Exception("Invalid installer URL.");
+                    try
+                    {
+                        await VerifyInstallerAsync(
+                            existingInstallerPath,
+                            expectedSetupHash,
+                            CancellationToken.None);
+                        existingInstallerIsValid = true;
+                    }
+                    catch (Exception ex) when (ex is IOException or InvalidDataException
+                        or FormatException or UnauthorizedAccessException)
+                    {
+                        // The download flow will remove and replace an invalid installer.
+                    }
                 }
 
-                var dialog = new ContentDialog
+                if (existingInstallerIsValid)
                 {
-                    Title = "Update Available!",
+                    SavePendingInstaller(
+                        existingInstallerPath, safeLatestVersion, expectedSetupHash);
+                    if (await ShowReadyToInstallDialogAsync())
+                    {
+                        try
+                        {
+                            LaunchInstaller(existingInstallerPath);
+                            Application.Current.Exit();
+                        }
+                        catch (Exception ex)
+                        {
+                            await DisplayDialog("Update Failed", ex.Message);
+                        }
+                    }
+                    return;
+                }
 
-                    Content =
-                        "Lamina ✦ got a NEW UPDATE! (✿◡‿◡)\n\n" +
-                        $"App Version = v{currentVersion}\n" +
-                        $"Latest Version = v{latestVersion}\n\n" +
-                        "Hit Update to Continue! ヾ(^▽^*)))",
-
-                    CloseButtonStyle = (Style)Application.Current.Resources["DismissDialogButtonStyle"],
-
-                    CloseButtonText = "Close",
-                    PrimaryButtonText = "Update",
-
-                    PrimaryButtonStyle =
-                        (Style)Application.Current.Resources["UpdateDialogButtonStyle"],
-
-                    DefaultButton = ContentDialogButton.Primary,
-                    XamlRoot = App.MainWindow.Content.XamlRoot
-                };
-
-                ContentDialogResult result = await dialog.ShowAsync();
-
-                if (result == ContentDialogResult.Primary)
+                if (await ShowUpdateAvailableDialogAsync(latestVersion.ToString()))
                 {
                     await DownloadAndInstallUpdate(setupUrl, latestTag, expectedSetupHash);
                 }
             }
             else if (!isStartupCheck && latestVersion < currentVersion)
             {
-                await DisplayDialog(
-                    "Update Check",
-                    $"This is a DEV. BUILD Lamina ✦ ! (。_。)\n\n" +
-                    $"App Version = v{currentVersion}\n" +
-                    $"Latest Version = v{latestVersion}"
-                );
+                await ShowUpdaterMessageDialogAsync("\uE7BA", "THIS IS A DEV BUILD!");
             }
             else if (!isStartupCheck)
             {
-                await DisplayDialog(
-                    "Update Check",
-                    "Lamina ✦ is UP TO DATE! ヾ(^▽^*)))"
-                );
+                await ShowUpdaterMessageDialogAsync("\uE930", "Lamina ✦ is UP TO DATE!");
             }
         }
         catch (Exception ex)
         {
+            try
+            {
+                if (await TryResumePendingUpdateAsync(onlineLatestVersion))
+                    return;
+            }
+            catch (Exception resumeException)
+            {
+                Debug.WriteLine($"Pending update resume failed: {resumeException.Message}");
+            }
+
             if (isStartupCheck)
             {
                 Debug.WriteLine($"Startup update check failed: {ex.Message}");
                 return;
             }
-            await DisplayDialog(
-                "Update Check",
-                "No Internet Connection! (×_×)"
-            );
+            await ShowUpdaterMessageDialogAsync("\uE711", "Update Check Failed!");
         }
         finally
         {
@@ -305,7 +335,56 @@ public partial class SettingsViewModel : ObservableRecipient
 
     private async Task DownloadAndInstallUpdate(string setupUrl, string version, string expectedSetupHash)
     {
-        string? downloadPath = null;
+        string downloadsFolder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Downloads");
+        string safeVersion = version.Trim().TrimStart('v', 'V');
+        if (!Version.TryParse(safeVersion, out _))
+        {
+            await DisplayDialog("Update Failed", "Invalid Installer Version. ¯\\_(ツ)_/¯");
+            return;
+        }
+
+        string downloadPath = Path.Combine(downloadsFolder,
+            $"Lamina_{safeVersion}_Update.exe");
+        Directory.CreateDirectory(downloadsFolder);
+
+        // Skip the download only when the existing installer passes the same checks.
+        if (File.Exists(downloadPath))
+        {
+            bool existingInstallerIsValid = false;
+            try
+            {
+                await VerifyInstallerAsync(downloadPath, expectedSetupHash, CancellationToken.None);
+                SavePendingInstaller(downloadPath, safeVersion, expectedSetupHash);
+                existingInstallerIsValid = true;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException
+                or FormatException or UnauthorizedAccessException)
+            {
+                try { File.Delete(downloadPath); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+
+            if (existingInstallerIsValid)
+            {
+                if (await ShowReadyToInstallDialogAsync())
+                {
+                    try
+                    {
+                        LaunchInstaller(downloadPath);
+                        Application.Current.Exit();
+                    }
+                    catch (Exception ex)
+                    {
+                        await DisplayDialog("Update Failed", ex.Message);
+                    }
+                }
+                return;
+            }
+        }
+
         bool completed = false;
         bool launched = false;
 
@@ -316,36 +395,63 @@ public partial class SettingsViewModel : ObservableRecipient
             Minimum = 0,
             Maximum = 100,
             Value = 0,
-            IsIndeterminate = true
+            IsIndeterminate = true,
+            Width = 280,
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+
+        var downloadIcon = new FontIcon
+        {
+            FontFamily = (FontFamily)Application.Current.Resources["SymbolThemeFontFamily"],
+            FontSize = 64,
+            Glyph = "\uEBD3",
+            Foreground = (Brush)Application.Current.Resources["AccentButtonBackground"],
+            HorizontalAlignment = HorizontalAlignment.Center
         };
 
         var statusText = new TextBlock
         {
-            Text = "Connecting to the download server...",
-            TextWrapping = TextWrapping.Wrap
+            Text = "Connecting to Server",
+            FontSize = 18,
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center
         };
 
         var progressText = new TextBlock
         {
             Text = "Preparing download...",
-            TextWrapping = TextWrapping.Wrap
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center
         };
 
-        var panel = new StackPanel { Spacing = 12 };
+        var panel = new StackPanel
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Spacing = 18
+        };
+        panel.Children.Add(downloadIcon);
         panel.Children.Add(statusText);
         panel.Children.Add(progressBar);
         panel.Children.Add(progressText);
 
+        var cancelButton = IconMessageDialog.CreateButton(
+            "Cancel", "\uE711", "AccentButtonStyle");
+        cancelButton.HorizontalAlignment = HorizontalAlignment.Center;
+        panel.Children.Add(cancelButton);
+
         var progressDialog = new ContentDialog
         {
-            Title = "Downloading Update",
             Content = panel,
-            CloseButtonText = "Cancel",
-            CloseButtonStyle = (Style)Application.Current.Resources["AccentDismissDialogButtonStyle"],
             XamlRoot = App.MainWindow.Content.XamlRoot
         };
 
-        progressDialog.CloseButtonClick += (_, _) => cancellation.Cancel();
+        cancelButton.Click += (_, _) =>
+        {
+            cancellation.Cancel();
+            progressDialog.Hide();
+        };
 
         // Start showing the dialog without waiting for it to close.
         // Downloading continues asynchronously while the dialog is visible.
@@ -353,17 +459,7 @@ public partial class SettingsViewModel : ObservableRecipient
 
         try
         {
-            string downloadsFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                "Downloads");
             Directory.CreateDirectory(downloadsFolder);
-
-            string safeVersion = version.Trim().TrimStart('v', 'V');
-            if (!Version.TryParse(safeVersion, out _))
-                throw new InvalidOperationException("Invalid Installer Version. ¯\\_(ツ)_/¯");
-
-            downloadPath = Path.Combine(downloadsFolder,
-                $"Lamina_{safeVersion}_Update.exe");
 
             using HttpResponseMessage response = await _httpClient.GetAsync(
                 setupUrl,
@@ -415,44 +511,11 @@ public partial class SettingsViewModel : ObservableRecipient
             }
 
             cancellation.Token.ThrowIfCancellationRequested();
-            statusText.Text = "Checking installer...";
-
-            // This checks the EXE header only, not its authenticity.
-            await using (FileStream file = File.OpenRead(downloadPath))
-            {
-                byte[] header = new byte[2];
-                int count = await file.ReadAsync(header.AsMemory(), cancellation.Token);
-                if (count != 2 || header[0] != 'M' || header[1] != 'Z')
-                    throw new InvalidDataException("The Downloaded File isn't an EXE. (×_×)");
-            }
+            await VerifyInstallerAsync(downloadPath, expectedSetupHash, cancellation.Token);
 
             cancellation.Token.ThrowIfCancellationRequested();
-            statusText.Text = "Verifying SHA-256 checksum...";
-
-            byte[] actualHash;
-            await using (FileStream hashStream = File.OpenRead(downloadPath))
-            {
-                actualHash = await SHA256.HashDataAsync(hashStream, cancellation.Token);
-            }
-
-            byte[] expectedHash = Convert.FromHexString(expectedSetupHash);
-            if (!CryptographicOperations.FixedTimeEquals(actualHash, expectedHash))
-                throw new InvalidDataException(
-                    "SHA-256 Verification Failed. (×_×)");
-
-            cancellation.Token.ThrowIfCancellationRequested();
-            statusText.Text = "Launching setup...";
-
-            Process? process = Process.Start(new ProcessStartInfo
-            {
-                FileName = downloadPath,
-                WorkingDirectory = downloadsFolder,
-                UseShellExecute = true
-            });
-            if (process == null)
-                throw new InvalidOperationException("Couldn't Launch Setup. (×_×)");
-
-            launched = true;
+            SavePendingInstaller(downloadPath, safeVersion, expectedSetupHash);
+            statusText.Text = "Update is ready to install.";
             completed = true;
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -477,6 +540,22 @@ public partial class SettingsViewModel : ObservableRecipient
             await dialogTask;
         }
 
+        if (completed)
+        {
+            if (await ShowReadyToInstallDialogAsync())
+            {
+                try
+                {
+                    LaunchInstaller(downloadPath);
+                    launched = true;
+                }
+                catch (Exception ex)
+                {
+                    await DisplayDialog("Update Failed", ex.Message);
+                }
+            }
+        }
+
         if (launched)
         {
             Application.Current.Exit();
@@ -486,6 +565,185 @@ public partial class SettingsViewModel : ObservableRecipient
         {
             await DisplayDialog("Update Failed", statusText.Text);
         }
+    }
+
+    private static Task<bool> ShowReadyToInstallDialogAsync() =>
+        ShowIconPromptAsync(
+            "\uE930",
+            "Ready to Install Update?",
+            "Install",
+            "\uE896",
+            "UpdateDialogButtonStyle",
+            "Later",
+            "\uE711",
+            "DefaultButtonStyle");
+
+    private static async Task<bool> ShowUpdateAvailableDialogAsync(string version) =>
+        await ShowIconPromptAsync(
+            "\uE752",
+            $"v{version} is OUT NOW!",
+            "Update",
+            "\uE896",
+            "UpdateDialogButtonStyle",
+            "Close",
+            "\uE711",
+            "DefaultButtonStyle");
+
+    private static async Task ShowUpdaterMessageDialogAsync(string glyph, string message)
+    {
+        await ShowIconPromptAsync(
+            glyph,
+            message,
+            "Close",
+            "\uE711",
+            "AccentButtonStyle");
+    }
+
+    private static async Task<bool> ShowIconPromptAsync(
+        string iconGlyph,
+        string message,
+        string primaryText,
+        string primaryGlyph,
+        string primaryStyleKey,
+        string? secondaryText = null,
+        string? secondaryGlyph = null,
+        string? secondaryStyleKey = null) =>
+        await IconMessageDialog.ShowAsync(
+            App.MainWindow.Content.XamlRoot,
+            iconGlyph,
+            message,
+            primaryText,
+            primaryGlyph,
+            primaryStyleKey,
+            secondaryText,
+            secondaryGlyph,
+            secondaryStyleKey) == ContentDialogResult.Primary;
+
+    private async Task<bool> TryResumePendingUpdateAsync(Version? onlineLatestVersion)
+    {
+        var values = ApplicationData.Current.LocalSettings.Values;
+        if (values[PendingInstallerFlagKey] is not bool isPending || !isPending)
+            return false;
+
+        string? fileName = values[PendingInstallerFileKey] as string;
+        string? version = values[PendingInstallerVersionKey] as string;
+        string? expectedHash = values[PendingInstallerHashKey] as string;
+        if (string.IsNullOrWhiteSpace(fileName) ||
+            string.IsNullOrWhiteSpace(version) ||
+            string.IsNullOrWhiteSpace(expectedHash) ||
+            expectedHash.Length != 64 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(expectedHash, @"\A[0-9a-fA-F]{64}\z") ||
+            !Version.TryParse(version, out Version? pendingVersion) ||
+            pendingVersion <= Version.Parse(CurrentAppVersion))
+        {
+            ClearPendingInstaller();
+            return false;
+        }
+
+        if (onlineLatestVersion != null &&
+            onlineLatestVersion.CompareTo(pendingVersion) != 0)
+        {
+            ClearPendingInstaller();
+            return false;
+        }
+
+        string safeVersion = version.Trim().TrimStart('v', 'V');
+        string expectedFileName = $"Lamina_{safeVersion}_Update.exe";
+        if (!string.Equals(fileName, expectedFileName, StringComparison.OrdinalIgnoreCase))
+        {
+            ClearPendingInstaller();
+            return false;
+        }
+
+        string path = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Downloads",
+            expectedFileName);
+        if (!File.Exists(path))
+        {
+            ClearPendingInstaller();
+            return false;
+        }
+
+        try
+        {
+            await VerifyInstallerAsync(path, expectedHash, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException
+            or FormatException or UnauthorizedAccessException)
+        {
+            ClearPendingInstaller();
+            return false;
+        }
+
+        if (await ShowReadyToInstallDialogAsync())
+        {
+            try
+            {
+                LaunchInstaller(path);
+                ClearPendingInstaller();
+                Application.Current.Exit();
+            }
+            catch (Exception ex)
+            {
+                await DisplayDialog("Update Failed", ex.Message);
+            }
+        }
+
+        return true;
+    }
+
+    private static void SavePendingInstaller(string path, string version, string sha256)
+    {
+        var values = ApplicationData.Current.LocalSettings.Values;
+        values[PendingInstallerFlagKey] = false;
+        values[PendingInstallerFileKey] = Path.GetFileName(path);
+        values[PendingInstallerVersionKey] = version.Trim().TrimStart('v', 'V');
+        values[PendingInstallerHashKey] = sha256.ToUpperInvariant();
+        values[PendingInstallerFlagKey] = true;
+    }
+
+    private static void ClearPendingInstaller()
+    {
+        var values = ApplicationData.Current.LocalSettings.Values;
+        values.Remove(PendingInstallerFlagKey);
+        values.Remove(PendingInstallerFileKey);
+        values.Remove(PendingInstallerVersionKey);
+        values.Remove(PendingInstallerHashKey);
+    }
+
+    private static void LaunchInstaller(string downloadPath)
+    {
+        Process? process = Process.Start(new ProcessStartInfo
+        {
+            FileName = downloadPath,
+            WorkingDirectory = Path.GetDirectoryName(downloadPath)!,
+            UseShellExecute = true
+        });
+        if (process == null)
+            throw new InvalidOperationException("Couldn't Launch Setup. (×_×)");
+    }
+
+    private static async Task VerifyInstallerAsync(
+        string path, string expectedSetupHash, CancellationToken cancellationToken)
+    {
+        await using (FileStream file = File.OpenRead(path))
+        {
+            byte[] header = new byte[2];
+            int count = await file.ReadAsync(header.AsMemory(), cancellationToken);
+            if (count != 2 || header[0] != 'M' || header[1] != 'Z')
+                throw new InvalidDataException("The Downloaded File isn't an EXE. (×_×)");
+        }
+
+        byte[] actualHash;
+        await using (FileStream hashStream = File.OpenRead(path))
+        {
+            actualHash = await SHA256.HashDataAsync(hashStream, cancellationToken);
+        }
+
+        byte[] expectedHash = Convert.FromHexString(expectedSetupHash);
+        if (!CryptographicOperations.FixedTimeEquals(actualHash, expectedHash))
+            throw new InvalidDataException("SHA-256 Verification Failed. (×_×)");
     }
 
     private async Task DisplayDialog(string title, string content)

@@ -43,51 +43,73 @@
                         Spacing="6">
                         <Button
                             Padding="8,8"
+                            AutomationProperties.Name="Download"
                             Click="Download_Click"
                             CornerRadius="8"
-                            Style="{StaticResource AccentButtonStyle}"
-                            AutomationProperties.Name="Download">
+                            Style="{StaticResource AccentButtonStyle}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE896;" />
+                                <FontIcon
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="16"
+                                    Glyph="&#xE896;" />
                                 <TextBlock VerticalAlignment="Center" Text="Download" />
                             </StackPanel>
                         </Button>
 
                         <Button
                             Padding="8,8"
+                            AutomationProperties.Name="Install"
                             Click="Add_Click"
                             CornerRadius="8"
-                            Style="{StaticResource AccentButtonStyle}"
-                            AutomationProperties.Name="Install">
+                            Style="{StaticResource AccentButtonStyle}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE710;" />
+                                <FontIcon
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="16"
+                                    Glyph="&#xE710;" />
                                 <TextBlock VerticalAlignment="Center" Text="Install" />
                             </StackPanel>
                         </Button>
 
                         <Button
                             Padding="8,8"
+                            AutomationProperties.Name="Contribute"
                             Click="Contribute_Click"
                             CornerRadius="8"
-                            Style="{StaticResource AccentButtonStyle}"
-                            AutomationProperties.Name="Contribute">
+                            Style="{StaticResource AccentButtonStyle}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE716;" />
+                                <FontIcon
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="16"
+                                    Glyph="&#xE716;" />
                                 <TextBlock VerticalAlignment="Center" Text="Contribute" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock
+                <StackPanel
                     x:Name="EmptyStateText"
-                    Margin="0,40,0,0"
+                    Margin="0,8,0,0"
                     HorizontalAlignment="Center"
-                    FontSize="15"
-                    FontStyle="Italic"
-                    Opacity="0.4"
-                    Text="Aww no Scripties? Contribute Some! :)"
-                    Visibility="Collapsed" />
+                    Spacing="12"
+                    Visibility="Collapsed">
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                        FontSize="108"
+                        Glyph="&#xE7BC;"
+                        Opacity="0.35" />
+                    <TextBlock
+                        MaxWidth="360"
+                        HorizontalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="SemiBold"
+                        Opacity="0.4"
+                        Text="No Mods Installed!"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
 
                 <ItemsControl x:Name="ScriptieList">
                     <ItemsControl.ItemTemplate>

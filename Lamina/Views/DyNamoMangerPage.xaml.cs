@@ -1,5 +1,6 @@
 ﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Lamina.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -76,33 +77,44 @@ public sealed partial class DyNamoMangerPage : Page
     {
         if (sender is Button btn && btn.DataContext is LaminaScript script)
         {
-            ContentDialog confirm = new ContentDialog
-            {
-                Title = "Remove Confirmation",
-                Content = $"Strike off {script.Metadata.Name}?",
-                PrimaryButtonText = "Remove",
-                CloseButtonStyle = (Style)Application.Current.Resources["DismissDialogButtonStyle"],
-                CloseButtonText = "Cancel",
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = this.XamlRoot
-            };
+            await ConfirmAndRemoveScriptieAsync(
+                script.FilePath,
+                script.Metadata?.Name ?? System.IO.Path.GetFileNameWithoutExtension(script.FilePath),
+                this.XamlRoot);
+        }
+    }
 
-            if (await confirm.ShowAsync() == ContentDialogResult.Primary)
-            {
-                try
-                {
-                    var file = await StorageFile.GetFileFromPathAsync(script.FilePath);
-                    await file.DeleteAsync();
+    public static async Task<bool> ConfirmAndRemoveScriptieAsync(
+        string filePath, string scriptName, XamlRoot xamlRoot)
+    {
+        ContentDialogResult result = await IconMessageDialog.ShowAsync(
+            xamlRoot,
+            "\uECC9",
+            $"Strike off \"{scriptName}\"?",
+            "Remove",
+            "\uE74D",
+            "UpdateDialogButtonStyle",
+            "Cancel",
+            "\uE711",
+            "DefaultButtonStyle");
 
-                    LoadScripties();
-                    // Sync with ShellPage Sidebar
-                    if (App.MainWindow.Content is ShellPage shell)
-                    {
-                        shell.RefreshImportedList();
-                    }
-                }
-                catch { }
-            }
+        if (result != ContentDialogResult.Primary)
+            return false;
+
+        try
+        {
+            StorageFile file = await StorageFile.GetFileFromPathAsync(filePath);
+            await file.DeleteAsync();
+
+            if (App.MainWindow.Content is ShellPage shell)
+                shell.RefreshImportedList();
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Scriptie removal failed: {ex.Message}");
+            return false;
         }
     }
 
@@ -122,7 +134,7 @@ public sealed partial class DyNamoMangerPage : Page
 
     private async void Download_Click(object sender, RoutedEventArgs e)
     {        
-        await Windows.System.Launcher.LaunchUriAsync(new Uri("https://github.com/Chill-Astro/Lamina-Modules-Repo"));
+        await Windows.System.Launcher.LaunchUriAsync(new Uri("https://chill-astro.github.io/lamina-modules-repo/"));
     }
 
     // TECHNOLOGIA of DRY (Don't Repeat Yourself) - Reuse the Add Scriptie logic from ShellPage

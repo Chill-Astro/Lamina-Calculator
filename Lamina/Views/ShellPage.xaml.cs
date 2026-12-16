@@ -4,6 +4,7 @@ using Lamina.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Windows.System;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -90,20 +91,102 @@ public sealed partial class ShellPage : Page
         picker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
 
         var file = await picker.PickSingleFileAsync();
-        if (file != null)
+        if (file == null)
+            return;
+
+        try
         {
+            string json = await FileIO.ReadTextAsync(file);
+            var importedScript = JsonSerializer.Deserialize<LaminaScript>(json);
+            string? name = importedScript?.Metadata?.Name?.Trim();
+            string? author = importedScript?.Metadata?.Author?.Trim();
+            if (importedScript?.Metadata == null ||
+                string.IsNullOrWhiteSpace(name) ||
+                string.IsNullOrWhiteSpace(author))
+            {
+                await ShowScriptieImportDialogAsync("\uEA39", "Import Failed!");
+                return;
+            }
+
             var localFolder = ApplicationData.Current.LocalFolder;
             var folder = await localFolder.CreateFolderAsync("Scripties", CreationCollisionOption.OpenIfExists);
+            var installedFiles = await folder.GetFilesAsync();
+            StorageFile? duplicateFile = null;
 
-            await file.CopyAsync(folder, file.Name, NameCollisionOption.ReplaceExisting);
+            foreach (StorageFile installedFile in installedFiles)
+            {
+                if (!installedFile.FileType.Equals(".lamina", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                try
+                {
+                    string installedJson = await FileIO.ReadTextAsync(installedFile);
+                    var installedScript = JsonSerializer.Deserialize<LaminaScript>(installedJson);
+                    bool sameIdentity = string.Equals(installedScript?.Metadata?.Name?.Trim(), name,
+                            StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(installedScript?.Metadata?.Author?.Trim(), author,
+                            StringComparison.OrdinalIgnoreCase);
+
+                    if (sameIdentity || string.Equals(installedFile.Name, file.Name,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        duplicateFile = installedFile;
+                        break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"Couldn't inspect imported scriptie '{installedFile.Name}': {ex.Message}");
+                }
+            }
+
+            if (duplicateFile != null &&
+                await ShowOverwriteScriptieDialogAsync(name, author) != ContentDialogResult.Primary)
+            {
+                return;
+            }
+
+            string destinationName = duplicateFile?.Name ?? file.Name;
+            await file.CopyAsync(folder, destinationName, NameCollisionOption.ReplaceExisting);
 
             RefreshImportedList();
 
-            if (NavigationFrame.Content is DyNamoMangerPage manager)
-            {
-                manager.LoadScripties();
-            }
+            await ShowScriptieImportDialogAsync(
+                "\uE930",
+                $"\"{name}\" by \"{author}\" Installed Successfully!");
         }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Scriptie import failed: {ex}");
+            await ShowScriptieImportDialogAsync("\uEA39", "Import Failed!");
+        }
+    }
+
+    private async Task ShowScriptieImportDialogAsync(string glyph, string message)
+    {
+        await IconMessageDialog.ShowAsync(
+            App.MainWindow.Content.XamlRoot,
+            glyph,
+            message,
+            "Close",
+            "\uE711",
+            "AccentButtonStyle");
+    }
+
+    private async Task<ContentDialogResult> ShowOverwriteScriptieDialogAsync(
+        string name, string author)
+    {
+        return await IconMessageDialog.ShowAsync(
+            App.MainWindow.Content.XamlRoot,
+            "\uE7BA",
+            $"Overwrite \"{name}\" by \"{author}\"?",
+            "Overwrite",
+            "\uF463",
+            "UpdateDialogButtonStyle",
+            "Cancel",
+            "\uE711",
+            "DefaultButtonStyle");
     }
 
     public async void RefreshImportedList()
@@ -117,7 +200,12 @@ public sealed partial class ShellPage : Page
             int headerIndex = NavigationViewControl.MenuItems.IndexOf(ImportedHeader);
             int addButtonIndex = NavigationViewControl.MenuItems.IndexOf(AddScriptieButton);
 
-            if (headerIndex == -1 || addButtonIndex == -1) return;
+            if (headerIndex == -1 || addButtonIndex == -1)
+            {
+                if (NavigationFrame.Content is DyNamoMangerPage currentManager)
+                    currentManager.LoadScripties();
+                return;
+            }
 
             // Clear dynamic items
             int itemsToRemove = addButtonIndex - headerIndex - 1;
@@ -149,9 +237,10 @@ public sealed partial class ShellPage : Page
                 // Context Menu
                 var flyout = new MenuFlyout();
                 var removeMenuItem = new MenuFlyoutItem { Text = "Remove", Icon = new SymbolIcon(Symbol.Delete) };
-                removeMenuItem.Click += async (s, e) => {
-                    await file.DeleteAsync();
-                    RefreshImportedList();
+                removeMenuItem.Click += async (s, e) =>
+                {
+                    await DyNamoMangerPage.ConfirmAndRemoveScriptieAsync(
+                        file.Path, displayName, App.MainWindow.Content.XamlRoot);
                 };
 
                 flyout.Items.Add(removeMenuItem);
@@ -164,6 +253,9 @@ public sealed partial class ShellPage : Page
                 NavigationViewControl.MenuItems.Insert(currentInjectionIndex, newItem);
                 currentInjectionIndex++;
             }
+
+            if (NavigationFrame.Content is DyNamoMangerPage manager)
+                manager.LoadScripties();
         }
         catch (Exception ex)
         {
