@@ -1,6 +1,6 @@
 <p align="center">
   <kbd>    
-    <img alt="Lamina Promo" src="https://github.com/user-attachments/assets/09a1d838-7571-4929-82a4-19c88c12889e" />
+    <img alt="Lamina Promo" src="https://chill-astro.github.io/assets/images/lamina-hero.webp" />
   </kbd>
 </p>
 
@@ -8,7 +8,7 @@
   
 Lamina ✦ is an **Open-source WinUI 3 Calculator** for **Windows 11** AND **Windows 10** featuring a **Standard Calculator**, An **NCalc-Based Advanced Calculator**, **Persistent History**, **Customization**, and having support **Built-in** & **User-made**  `"Scripties"`.
   
-**Target OS:** **Windows 11** & **Windows 10** |  **Latest Stable Version:** **v11.28000.20.0**
+**Target OS:** **Windows 11** & **Windows 10** |  **Latest Stable Version:** **v11.28000.21.0**
 
 **App Execution Aliases :** `lamina.exe` & `lmna.exe` 
 
@@ -109,7 +109,7 @@ v`11`.`28000`.`20`.`0`
 
 - `11` -> Target OS is Windows 11
 - `28000` -> Release SDK Version ( 28000.xxxx Versions of Windows 11 SDK )
-- `20` -> Release Index
+- `21` -> Release Index
 - `0` -> Filler Number I couldn't Edit. 💀
 
 ---
