@@ -64,6 +64,15 @@
 						<uap5:ExecutionAlias Alias="lmna.exe" />
 					</uap5:AppExecutionAlias>
 				</uap5:Extension>
+				<uap:Extension Category="windows.fileTypeAssociation">
+					<uap:FileTypeAssociation Name="lamina">
+						<uap:DisplayName>Lamina Scriptie</uap:DisplayName>
+						<uap:Logo>Assets\LaminaFileLogo.png</uap:Logo>
+						<uap:SupportedFileTypes>
+							<uap:FileType>.lamina</uap:FileType>
+						</uap:SupportedFileTypes>
+					</uap:FileTypeAssociation>
+				</uap:Extension>
 			</Extensions>
 		</Application>
 	</Applications>

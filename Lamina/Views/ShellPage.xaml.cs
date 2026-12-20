@@ -52,6 +52,8 @@ public sealed partial class ShellPage : Page
         KeyboardAccelerators.Add(BuildKeyboardAccelerator(VirtualKey.Left, VirtualKeyModifiers.Menu));
         KeyboardAccelerators.Add(BuildKeyboardAccelerator(VirtualKey.GoBack));
 
+        await App.ProcessPendingScriptieFilesAsync(this);
+
         if (!_startupUpdateCheckStarted)
         {
             _startupUpdateCheckStarted = true;
@@ -238,6 +240,11 @@ public sealed partial class ShellPage : Page
         if (file == null)
             return;
 
+        await ImportScriptieFileAsync(file);
+    }
+
+    public async Task ImportScriptieFileAsync(StorageFile file)
+    {
         try
         {
             string json = await FileIO.ReadTextAsync(file);

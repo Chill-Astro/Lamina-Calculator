@@ -18,6 +18,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.Windows.AppLifecycle;
+using Windows.ApplicationModel.Activation;
+using Windows.Storage;
 
 namespace Lamina
 {
@@ -37,6 +40,10 @@ namespace Lamina
         public static WindowEx MainWindow { get; } = new MainWindow();
 
         public static UIElement? AppTitlebar { get; set; }
+        private static readonly object PendingScriptieLock = new();
+        private static readonly Queue<StorageFile> PendingScriptieFiles = new();
+        private static readonly HashSet<string> QueuedScriptiePaths = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly SemaphoreSlim ScriptieImportGate = new(1, 1);
 
         public App()
         {
@@ -115,6 +122,48 @@ namespace Lamina
 
         protected async override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
+            AppInstance currentInstance = AppInstance.GetCurrent();
+            AppActivationArguments activation = currentInstance.GetActivatedEventArgs();
+
+            // Register before showing the window. Further launches, including file opens,
+            // are redirected to this process instead of creating another window.
+            AppInstance primaryInstance = AppInstance.FindOrRegisterForKey("Lamina.SingleInstance");
+            if (!primaryInstance.IsCurrent)
+            {
+                try
+                {
+                    await primaryInstance.RedirectActivationToAsync(activation);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Couldn't redirect app activation: {ex}");
+                }
+
+                Exit();
+                return;
+            }
+
+            primaryInstance.Activated += AppInstance_Activated;
+
+            try
+            {
+                StorageFile? file = await GetScriptieFileFromActivationAsync(activation);
+                if (file == null && !string.IsNullOrWhiteSpace(args.Arguments))
+                {
+                    file = await GetScriptieFileFromPathArgumentAsync(args.Arguments);
+                }
+
+                if (file != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Initial scriptie file activation: {file.Path}");
+                    QueueScriptieFile(file);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Couldn't read file activation: {ex}");
+            }
+
             base.OnLaunched(args);
 
             // 1. Setup Backdrop/Theme Resources
@@ -148,6 +197,113 @@ namespace Lamina
                 }
 
                 await FinalizeNavigation(isFirstLaunch, args);
+            }
+        }
+
+        private async void AppInstance_Activated(object? sender, AppActivationArguments args)
+        {
+            try
+            {
+                StorageFile? file = await GetScriptieFileFromActivationAsync(args);
+                if (file != null)
+                    QueueScriptieFile(file);
+
+                MainWindow.DispatcherQueue.TryEnqueue(async () =>
+                {
+                    MainWindow.Activate();
+                    if (MainWindow.Content is ShellPage shell)
+                        await ProcessPendingScriptieFilesAsync(shell);
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Couldn't handle redirected app activation: {ex}");
+            }
+        }
+
+        private static async Task<StorageFile?> GetScriptieFileFromActivationAsync(
+            AppActivationArguments activation)
+        {
+            if (activation.Kind == ExtendedActivationKind.File &&
+                activation.Data is IFileActivatedEventArgs fileActivation &&
+                fileActivation.Files.FirstOrDefault() is StorageFile file &&
+                file.FileType.Equals(".lamina", StringComparison.OrdinalIgnoreCase))
+            {
+                return file;
+            }
+
+            string? launchArguments = (activation.Data as Windows.ApplicationModel.Activation.LaunchActivatedEventArgs)?.Arguments;
+            return string.IsNullOrWhiteSpace(launchArguments)
+                ? null
+                : await GetScriptieFileFromPathArgumentAsync(launchArguments);
+        }
+
+        private static async Task<StorageFile?> GetScriptieFileFromPathArgumentAsync(string arguments)
+        {
+            string path = arguments.Trim();
+            if (path.StartsWith('"'))
+            {
+                int closingQuote = path.IndexOf('"', 1);
+                if (closingQuote > 1)
+                    path = path[1..closingQuote];
+            }
+            else
+            {
+                path = path.Trim('"');
+            }
+
+            if (!Path.GetExtension(path).Equals(".lamina", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            try
+            {
+                return await StorageFile.GetFileFromPathAsync(path);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Couldn't open dropped scriptie '{path}': {ex.Message}");
+                return null;
+            }
+        }
+
+        private static void QueueScriptieFile(StorageFile file)
+        {
+            lock (PendingScriptieLock)
+            {
+                if (QueuedScriptiePaths.Add(file.Path))
+                    PendingScriptieFiles.Enqueue(file);
+            }
+        }
+
+        public static async Task ProcessPendingScriptieFilesAsync(ShellPage shell)
+        {
+            await ScriptieImportGate.WaitAsync();
+            try
+            {
+                while (true)
+                {
+                    StorageFile? file;
+                    lock (PendingScriptieLock)
+                        file = PendingScriptieFiles.Count > 0 ? PendingScriptieFiles.Dequeue() : null;
+
+                    if (file == null)
+                        return;
+
+                    System.Diagnostics.Debug.WriteLine($"Installing activated scriptie: {file.Path}");
+                    try
+                    {
+                        await shell.ImportScriptieFileAsync(file);
+                    }
+                    finally
+                    {
+                        lock (PendingScriptieLock)
+                            QueuedScriptiePaths.Remove(file.Path);
+                    }
+                }
+            }
+            finally
+            {
+                ScriptieImportGate.Release();
             }
         }
 
