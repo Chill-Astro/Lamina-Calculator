@@ -203,8 +203,9 @@
                 x:Name="HistorySheetPanel"
                 Width="520"
                 Height="420"
+                MinHeight="420"
+                MaxHeight="760"
                 MaxWidth="520"
-                MaxHeight="560"
                 Padding="20,16,20,16"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Bottom"
@@ -216,5 +217,6 @@
                 <ContentControl x:Name="HistorySheetContentHost" />
             </Border>
         </Grid>
+
     </Grid>
 </Page>

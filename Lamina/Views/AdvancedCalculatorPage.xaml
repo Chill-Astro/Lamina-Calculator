@@ -704,7 +704,8 @@
                     <ScrollViewer
                         x:Name="HistoryScrollViewer"
                         Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
+                        VerticalScrollBarVisibility="Hidden"
+                        VerticalScrollMode="Auto">
                         <ItemsControl x:Name="HistorySidebarList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

@@ -1,11 +1,14 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Collections.Generic;
+using System;
 
 namespace Lamina.Views
 {
     public sealed partial class InfoPage : Page
     {
+        public event Action CloseRequested;
+
         public class ButtonInfo
         {
             public string Label { get; set; }
@@ -44,6 +47,11 @@ namespace Lamina.Views
             };
 
             ButtonInfoList.ItemsSource = buttonInfoList;
+        }
+
+        private void CloseInfoButton_Click(object sender, RoutedEventArgs e)
+        {
+            CloseRequested?.Invoke();
         }
     }
 }

@@ -94,27 +94,62 @@ public partial class SettingsViewModel : ObservableRecipient
     private async Task OpenProfile() => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://github.com/Chill-Astro"));
 
     [RelayCommand]
-    private async Task ShowLicense()
+    private Task ShowLicense()
     {
-        var licenseDialog = new ContentDialog
+        const string licenseText = "MIT License\n\nCopyright (c) 2027 Chill-Astro Software\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.";
+
+        var licenseContent = new Grid
         {
-            Title = "MIT License", // Boring Legal Stuff if you are curious.
-            CloseButtonStyle = (Style)Application.Current.Resources["AccentDismissDialogButtonStyle"],
-            Content = new ScrollViewer
+            RowDefinitions =
             {
-                MaxHeight = 200,
-                Content = new TextBlock
-                {
-                    // Bro took so long to Update his Licence! 💀
-                    Text = "MIT License\n\nCopyright (c) 2027 Chill-Astro Software\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
-                    TextWrapping = TextWrapping.Wrap,
-                    FontSize = 13
-                }
-            },
-            CloseButtonText = "Close",
-            XamlRoot = App.MainWindow.Content.XamlRoot
+                new RowDefinition { Height = GridLength.Auto },
+                new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
+                new RowDefinition { Height = GridLength.Auto }
+            }
         };
-        await licenseDialog.ShowAsync();
+        licenseContent.Children.Add(new TextBlock
+        {
+            Text = "MIT License",
+            FontSize = 18,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            TextAlignment = TextAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 12)
+        });
+
+        var licenseTextBlock = new TextBlock
+        {
+            Text = licenseText,
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 13
+        };
+        var licenseScrollViewer = new ScrollViewer
+        {
+            MaxHeight = 320,
+            Content = licenseTextBlock,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+            VerticalScrollMode = ScrollMode.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+        };
+        Grid.SetRow(licenseScrollViewer, 1);
+        licenseContent.Children.Add(licenseScrollViewer);
+
+        var closeButton = IconMessageDialog.CreateButton(
+            "Close", "\uE711", "AccentButtonStyle");
+        closeButton.HorizontalAlignment = HorizontalAlignment.Center;
+        closeButton.Margin = new Thickness(0, 12, 0, 0);
+        Grid.SetRow(closeButton, 2);
+
+        licenseContent.Children.Add(closeButton);
+        Action closePopup = null;
+        closeButton.Click += (_, _) => closePopup?.Invoke();
+
+        var shell = App.MainWindow.Content as Lamina.Views.ShellPage;
+        shell?.ShowCenteredPopup(
+            licenseContent,
+            () => closePopup = null,
+            close => closePopup = close);
+        return Task.CompletedTask;
     }
 
     [RelayCommand]
@@ -129,49 +164,69 @@ public partial class SettingsViewModel : ObservableRecipient
     }
 
     [RelayCommand]
-    private async Task ShowEasterEgg()
+    private Task ShowEasterEgg()
     {
-        var eggDialog = new ContentDialog
+        var eggContent = new Grid
         {
-            Title = "✦ Easter Egg! ✦",
-            CloseButtonStyle = (Style)Application.Current.Resources["AccentDismissDialogButtonStyle"],
-            Content = new ScrollViewer
+            RowDefinitions =
             {
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                MaxHeight = 300,
-                Content = new StackPanel
-                {
-                    Spacing = 10,
-                    Padding = new Thickness(0, 0, 10, 0),
-                    Children =
-                {
-                    new TextBlock
-                    {
-                        Text = "Here's a Cute Art! (✿◡‿◡)",
-                        TextWrapping = TextWrapping.Wrap,
-                        FontSize = 14,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        TextAlignment = TextAlignment.Center,
-                        Opacity = 0.8
-                    },
-                    new Border
-                    {
-                        CornerRadius = new CornerRadius(5),
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        Child = new Image
-                        {
-                            Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri("ms-appx:///Assets/EasterEgg.png")), // Meet Lamina ✦ !
-                            MaxWidth = 300,
-                            Stretch = Stretch.Uniform
-                        }
-                    }
-                }
-                }
-            },
-            CloseButtonText = "Cool!", // Pookie!
-            XamlRoot = App.MainWindow.Content.XamlRoot
+                new RowDefinition { Height = GridLength.Auto },
+                new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
+                new RowDefinition { Height = GridLength.Auto }
+            }
         };
-        await eggDialog.ShowAsync();
+        eggContent.Children.Add(new TextBlock
+        {
+            Text = "Here's a Cute Art! (✿◡‿◡)",
+            FontSize = 18,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            TextAlignment = TextAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 12)
+        });
+        var eggBody = new StackPanel
+        {
+            Spacing = 10,
+            HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        eggBody.Children.Add(new Border
+        {
+            CornerRadius = new CornerRadius(5),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Child = new Image
+            {
+                Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri("ms-appx:///Assets/EasterEgg.png")),
+                MaxWidth = 300,
+                Stretch = Stretch.Uniform
+            }
+        });
+
+        var eggScrollViewer = new ScrollViewer
+        {
+            MaxHeight = 300,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+            VerticalScrollMode = ScrollMode.Auto,
+            Content = eggBody
+        };
+        Grid.SetRow(eggScrollViewer, 1);
+        eggContent.Children.Add(eggScrollViewer);
+
+        var closeButton = IconMessageDialog.CreateButton(
+            "Nice!", "\uE8E1", "AccentButtonStyle");
+        closeButton.HorizontalAlignment = HorizontalAlignment.Center;
+        closeButton.Margin = new Thickness(0, 12, 0, 0);
+        Grid.SetRow(closeButton, 2);
+        eggContent.Children.Add(closeButton);
+
+        Action closePopup = null;
+        closeButton.Click += (_, _) => closePopup?.Invoke();
+
+        var shell = App.MainWindow.Content as Lamina.Views.ShellPage;
+        shell?.ShowCenteredPopup(
+            eggContent,
+            () => closePopup = null,
+            close => closePopup = close);
+        return Task.CompletedTask;
     }
 
 
@@ -207,17 +262,17 @@ public partial class SettingsViewModel : ObservableRecipient
             JsonElement lamina = document.RootElement.GetProperty("lamina");
 
             string latestTag = lamina.GetProperty("tag").GetString()
-                ?? throw new Exception("Missing version tag. (×_×)");
+                ?? throw new Exception("Missing Version Tag.");
 
             string setupUrl = lamina.GetProperty("downloads")
                 .GetProperty("setup").GetString()
-                ?? throw new Exception("Missing setup URL. (×_×)");
+                ?? throw new Exception("Missing Setup URL.");
 
             // Only the universal Setup.exe needs a SHA-256 checksum.
             // Fail closed: never install when the hash is absent or malformed.
             string expectedSetupHash = lamina.GetProperty("sha256")
                 .GetProperty("setup").GetString()
-                ?? throw new InvalidDataException("Missing Setup.exe SHA-256 checksum.");
+                ?? throw new InvalidDataException("Missing Setup.exe SHA-256 Checksum.");
 
             if (expectedSetupHash.Length != 64 ||
                 !System.Text.RegularExpressions.Regex.IsMatch(
@@ -341,7 +396,7 @@ public partial class SettingsViewModel : ObservableRecipient
         string safeVersion = version.Trim().TrimStart('v', 'V');
         if (!Version.TryParse(safeVersion, out _))
         {
-            await DisplayDialog("Update Failed", "Invalid Installer Version. ¯\\_(ツ)_/¯");
+            await DisplayDialog("Update Failed", "Invalid Installer Version.");
             return;
         }
 

@@ -32,11 +32,14 @@
             <ScrollViewer
                 x:Name="HistoryScrollViewer"
                 HorizontalScrollBarVisibility="Disabled"
-                VerticalScrollBarVisibility="Auto">
+                VerticalScrollBarVisibility="Hidden"
+                VerticalScrollMode="Auto">
                 <ListView
                     x:Name="HistoryList"
                     MaxHeight="500"
-                    SelectionMode="None">
+                    SelectionMode="None"
+                    ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                    ScrollViewer.VerticalScrollMode="Auto">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="0,4">

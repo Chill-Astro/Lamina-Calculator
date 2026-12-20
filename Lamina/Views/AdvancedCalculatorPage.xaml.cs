@@ -286,35 +286,20 @@ public sealed partial class AdvancedCalculatorPage : Page
         ViewModel.RecallCommand.Execute(null);
     }
 
-    private async void InfoButton_Click(object sender, RoutedEventArgs e)
+    private void InfoButton_Click(object sender, RoutedEventArgs e)
     {
         if (_isDialogOpen) return;
         _isDialogOpen = true;
 
-        try
-        {
-            var infoPage = new InfoPage();
-            infoPage.HorizontalAlignment = HorizontalAlignment.Stretch;
-            infoPage.VerticalAlignment = VerticalAlignment.Stretch;
-
-            var dialog = new ContentDialog
-            {
-                Content = infoPage,
-                CloseButtonText = "Close",
-                XamlRoot = this.XamlRoot,
-                RequestedTheme = this.RequestedTheme,
-                MaxWidth = 600,
-                MaxHeight = 500,
-                MinHeight = 300,
-                VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                CloseButtonStyle = (Style)Application.Current.Resources["AccentDismissDialogButtonStyle"],
-                Padding = new Thickness(20),
-            };
-
-            await dialog.ShowAsync();
-        }
-        finally
+        var infoPage = new InfoPage();
+        infoPage.HorizontalAlignment = HorizontalAlignment.Stretch;
+        infoPage.VerticalAlignment = VerticalAlignment.Stretch;
+        var shell = App.MainWindow.Content as ShellPage;
+        if (shell == null || !shell.ShowHistorySheet(
+            infoPage,
+            () => _isDialogOpen = false,
+            close => infoPage.CloseRequested += close,
+            canGrow: true))
         {
             _isDialogOpen = false;
         }
@@ -352,7 +337,10 @@ public sealed partial class AdvancedCalculatorPage : Page
         };
         historyPage.HistoryCleared += () => ViewModel.CalculationHistory.Clear();
         var shell = App.MainWindow.Content as ShellPage;
-        if (shell == null || !shell.ShowHistorySheet(historyPage, () => _isDialogOpen = false))
+        if (shell == null || !shell.ShowHistorySheet(
+            historyPage,
+            () => _isDialogOpen = false,
+            close => historyPage.CloseRequested += close))
         {
             _isDialogOpen = false;
         }

@@ -21,7 +21,11 @@ public sealed partial class ShellPage : Page
     private static bool _startupUpdateCheckStarted;
     private bool _isHistorySheetOpen;
     private bool _isHistorySheetClosing;
+    private bool _historySheetCanGrow;
     private Action _historySheetClosed;
+    private bool _isCenteredPopupOpen;
+    private Action _centeredPopupClosed;
+    private ContentDialog _centeredPopupDialog;
 
     public ShellPage(ShellViewModel viewModel)
     {
@@ -60,18 +64,22 @@ public sealed partial class ShellPage : Page
         App.AppTitlebar = AppTitleBarText as UIElement;
     }
 
-    public bool ShowHistorySheet(HistoryPage historyPage, Action closed)
+    public bool ShowHistorySheet(FrameworkElement content, Action closed, Action<Action> attachCloseHandler = null, bool canGrow = false)
     {
         if (_isHistorySheetOpen) return false;
 
         _isHistorySheetOpen = true;
         _isHistorySheetClosing = false;
+        _historySheetCanGrow = canGrow;
         _historySheetClosed = closed;
+        HistorySheetPanel.Height = canGrow
+            ? Math.Min(600, Math.Max(420, ShellRoot.ActualHeight - 160))
+            : 420;
         HistorySheetPanel.Width = Math.Min(520, ShellRoot.ActualWidth);
-        historyPage.Height = HistorySheetPanel.Height - 32;
-        historyPage.Width = Math.Max(0, HistorySheetPanel.Width - 40);
-        historyPage.CloseRequested += CloseHistorySheet;
-        HistorySheetContentHost.Content = historyPage;
+        content.Height = HistorySheetPanel.Height - 32;
+        content.Width = Math.Max(0, HistorySheetPanel.Width - 40);
+        attachCloseHandler?.Invoke(CloseHistorySheet);
+        HistorySheetContentHost.Content = content;
         HistorySheetTransform.Y = Math.Max(HistorySheetPanel.ActualHeight, 420);
         HistorySheetOverlay.Visibility = Visibility.Visible;
         HistorySheetOverlay.IsHitTestVisible = true;
@@ -113,6 +121,7 @@ public sealed partial class ShellPage : Page
                 HistorySheetContentHost.Content = null;
                 _isHistorySheetOpen = false;
                 _isHistorySheetClosing = false;
+                _historySheetCanGrow = false;
                 var closed = _historySheetClosed;
                 _historySheetClosed = null;
                 closed?.Invoke();
@@ -125,22 +134,69 @@ public sealed partial class ShellPage : Page
 
     private void ShellRoot_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (!_isHistorySheetOpen) return;
-
-        HistorySheetPanel.Width = Math.Min(520, e.NewSize.Width);
-        if (HistorySheetContentHost.Content is FrameworkElement historyContent)
+        if (_isHistorySheetOpen)
         {
-            historyContent.Width = Math.Max(0, HistorySheetPanel.Width - 40);
+            if (_historySheetCanGrow)
+            {
+                HistorySheetPanel.Height = Math.Min(600, Math.Max(420, e.NewSize.Height - 160));
+                if (HistorySheetContentHost.Content is FrameworkElement sheetContent)
+                {
+                    sheetContent.Height = HistorySheetPanel.Height - 32;
+                }
+            }
+            HistorySheetPanel.Width = Math.Min(520, e.NewSize.Width);
+            if (HistorySheetContentHost.Content is FrameworkElement historyContent)
+            {
+                historyContent.Width = Math.Max(0, HistorySheetPanel.Width - 40);
+            }
         }
+
     }
 
     private void ShellPage_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (_isCenteredPopupOpen && e.Key == VirtualKey.Escape)
+        {
+            CloseCenteredPopup();
+            e.Handled = true;
+            return;
+        }
+
         if (_isHistorySheetOpen && e.Key == VirtualKey.Escape)
         {
             CloseHistorySheet();
             e.Handled = true;
         }
+    }
+
+    public bool ShowCenteredPopup(FrameworkElement content, Action closed, Action<Action> attachCloseHandler = null)
+    {
+        if (_isCenteredPopupOpen) return false;
+
+        _isCenteredPopupOpen = true;
+        _centeredPopupClosed = closed;
+        _centeredPopupDialog = new ContentDialog
+        {
+            Content = content,
+            XamlRoot = App.MainWindow.Content.XamlRoot
+        };
+        attachCloseHandler?.Invoke(CloseCenteredPopup);
+        _centeredPopupDialog.Closed += (sender, args) =>
+        {
+            _isCenteredPopupOpen = false;
+            _centeredPopupDialog = null;
+            var onClosed = _centeredPopupClosed;
+            _centeredPopupClosed = null;
+            onClosed?.Invoke();
+        };
+        _ = _centeredPopupDialog.ShowAsync();
+        return true;
+    }
+
+    private void CloseCenteredPopup()
+    {
+        if (!_isCenteredPopupOpen) return;
+        _centeredPopupDialog?.Hide();
     }
 
     private void NavigationViewControl_DisplayModeChanged(NavigationView sender, NavigationViewDisplayModeChangedEventArgs args)

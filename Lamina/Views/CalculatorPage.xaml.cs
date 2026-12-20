@@ -83,7 +83,10 @@ public sealed partial class CalculatorPage : Page
         historyPage.HistoryItemSelected += (result) => ViewModel.DisplayText = result;
         historyPage.HistoryCleared += () => ViewModel.CalculationHistory.Clear();
         var shell = App.MainWindow.Content as ShellPage;
-        if (shell == null || !shell.ShowHistorySheet(historyPage, () => _isDialogOpen = false))
+        if (shell == null || !shell.ShowHistorySheet(
+            historyPage,
+            () => _isDialogOpen = false,
+            close => historyPage.CloseRequested += close))
         {
             _isDialogOpen = false;
         }
