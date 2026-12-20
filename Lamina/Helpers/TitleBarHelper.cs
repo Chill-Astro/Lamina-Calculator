@@ -1,6 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using Lamina;
 using Microsoft.UI;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
@@ -26,62 +27,55 @@ internal class TitleBarHelper
 
     public static void UpdateTitleBar(ElementTheme theme)
     {
-        if (App.MainWindow.ExtendsContentIntoTitleBar)
+        var titleBar = App.MainWindow.AppWindow.TitleBar;
+        try
         {
-            if (theme == ElementTheme.Default)
+            titleBar.PreferredTheme = theme switch
             {
-                var uiSettings = new UISettings();
-                var background = uiSettings.GetColorValue(UIColorType.Background);
-
-                theme = background == Colors.White ? ElementTheme.Light : ElementTheme.Dark;
-            }
-
-            if (theme == ElementTheme.Default)
-            {
-                theme = Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Light : ElementTheme.Dark;
-            }
-
-            App.MainWindow.AppWindow.TitleBar.ButtonForegroundColor = theme switch
-            {
-                ElementTheme.Dark => Colors.White,
-                ElementTheme.Light => Colors.Black,
-                _ => Colors.Transparent
+                ElementTheme.Light => TitleBarTheme.Light,
+                ElementTheme.Dark => TitleBarTheme.Dark,
+                _ => TitleBarTheme.UseDefaultAppMode
             };
+        }
+        catch (NotSupportedException)
+        {
+            // Older Windows builds can ignore preferred title-bar themes.
+        }
 
-            App.MainWindow.AppWindow.TitleBar.ButtonHoverForegroundColor = theme switch
-            {
-                ElementTheme.Dark => Colors.White,
-                ElementTheme.Light => Colors.Black,
-                _ => Colors.Transparent
-            };
+        if (theme == ElementTheme.Default)
+        {
+            var uiSettings = new UISettings();
+            var background = uiSettings.GetColorValue(UIColorType.Background);
+            theme = background == Colors.White ? ElementTheme.Light : ElementTheme.Dark;
+        }
 
-            App.MainWindow.AppWindow.TitleBar.ButtonHoverBackgroundColor = theme switch
-            {
-                ElementTheme.Dark => Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF),
-                ElementTheme.Light => Color.FromArgb(0x33, 0x00, 0x00, 0x00),
-                _ => Colors.Transparent
-            };
+        if (theme == ElementTheme.Default)
+        {
+            theme = Application.Current.RequestedTheme == ApplicationTheme.Light
+                ? ElementTheme.Light
+                : ElementTheme.Dark;
+        }
 
-            App.MainWindow.AppWindow.TitleBar.ButtonPressedBackgroundColor = theme switch
-            {
-                ElementTheme.Dark => Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF),
-                ElementTheme.Light => Color.FromArgb(0x66, 0x00, 0x00, 0x00),
-                _ => Colors.Transparent
-            };
+        titleBar.ButtonForegroundColor = theme == ElementTheme.Dark ? Colors.White : Colors.Black;
+        titleBar.ButtonHoverForegroundColor = theme == ElementTheme.Dark ? Colors.White : Colors.Black;
+        titleBar.ButtonHoverBackgroundColor = theme == ElementTheme.Dark
+            ? Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)
+            : Color.FromArgb(0x33, 0x00, 0x00, 0x00);
+        titleBar.ButtonPressedBackgroundColor = theme == ElementTheme.Dark
+            ? Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)
+            : Color.FromArgb(0x66, 0x00, 0x00, 0x00);
+        titleBar.BackgroundColor = Colors.Transparent;
 
-            App.MainWindow.AppWindow.TitleBar.BackgroundColor = Colors.Transparent;
-
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow);
-            if (hwnd == GetActiveWindow())
-            {
-                SendMessage(hwnd, WMACTIVATE, WAINACTIVE, IntPtr.Zero);
-                SendMessage(hwnd, WMACTIVATE, WAACTIVE, IntPtr.Zero);
-            }
-            else
-            {
-                SendMessage(hwnd, WMACTIVATE, WAACTIVE, IntPtr.Zero);
-                SendMessage(hwnd, WMACTIVATE, WAINACTIVE, IntPtr.Zero);
-            }
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow);
+        if (hwnd == GetActiveWindow())
+        {
+            SendMessage(hwnd, WMACTIVATE, WAINACTIVE, IntPtr.Zero);
+            SendMessage(hwnd, WMACTIVATE, WAACTIVE, IntPtr.Zero);
+        }
+        else
+        {
+            SendMessage(hwnd, WMACTIVATE, WAACTIVE, IntPtr.Zero);
+            SendMessage(hwnd, WMACTIVATE, WAINACTIVE, IntPtr.Zero);
         }
     }
 

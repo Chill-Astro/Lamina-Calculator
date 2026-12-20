@@ -60,6 +60,7 @@ public sealed partial class BaseConverterPage : Page
             : (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"]; // This makes it red
 
         ResultDialog.XamlRoot = this.Content.XamlRoot;
+        Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
         await ResultDialog.ShowAsync();
     }
 

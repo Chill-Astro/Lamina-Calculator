@@ -140,6 +140,7 @@ namespace Lamina.Views
                 : (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
 
             ResultDialog.XamlRoot = this.Content.XamlRoot;
+            Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
             await ResultDialog.ShowAsync();
         }
 

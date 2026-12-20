@@ -1,14 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Lamina.Contracts.Services;
 using Microsoft.UI.Xaml;
-using System.Threading.Tasks;
 
 namespace Lamina.ViewModels;
 
 public partial class OnboardingViewModel : ObservableRecipient // The BEAUTIFUL Onboarding Experience's 2nd Backend Code. (srsly)
 {
     private readonly IMicaService _micaService;
-    private readonly ILocalSettingsService _localSettingsService;
 
     [ObservableProperty]
     private int _selectedBackdropIndex;
@@ -16,25 +14,16 @@ public partial class OnboardingViewModel : ObservableRecipient // The BEAUTIFUL 
     [ObservableProperty]
     private bool _isBackdropCardDisabled;
 
-    public OnboardingViewModel(IMicaService micaService, ILocalSettingsService localSettingsService)
+    public OnboardingViewModel(IMicaService micaService)
     {
         _micaService = micaService;
-        _localSettingsService = localSettingsService;
 
         // Check Windows version and handle Windows 10 restrictions
         bool isWindows10 = Services.WindowsVersionService.IsWindows10();
         IsBackdropCardDisabled = isWindows10;
 
-        // Sync initial backdrop index
-        Task.Run(async () => {
-            var savedIndex = await _localSettingsService.ReadSettingAsync<int?>("AppBackdropIndex") ?? 0;
-            var finalIndex = isWindows10 ? 2 : savedIndex;
-            App.MainWindow.DispatcherQueue.TryEnqueue(() => { 
-                SelectedBackdropIndex = finalIndex;
-                // Apply the backdrop immediately on UI thread
-                _micaService.SetBackdrop(finalIndex);
-            });
-        });
+        // App startup has already loaded and applied the saved backdrop.
+        _selectedBackdropIndex = _micaService.CurrentBackdropIndex;
     }
 
     partial void OnSelectedBackdropIndexChanged(int value) // Backdrop Switch in Slide 2 on "Customise" Screen.

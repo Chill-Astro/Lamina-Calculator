@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using WinRT.Interop;
 using Lamina.ViewModels;
+using Lamina.Helpers;
 
 namespace Lamina.Views;
 
@@ -33,6 +34,7 @@ public sealed partial class OnboardingPage : Page // The 1st Backend for Onboard
             appWindow.TitleBar.ExtendsContentIntoTitleBar = true;
             appWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
             appWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+            TitleBarHelper.UpdateTitleBar(ActualTheme);
         }
     }
 
@@ -61,6 +63,9 @@ public sealed partial class OnboardingPage : Page // The 1st Backend for Onboard
 
     private async void Finish_Click(object sender, RoutedEventArgs e)
     {
+        var themeSelectorService = App.GetService<Lamina.Contracts.Services.IThemeSelectorService>();
+        await themeSelectorService.SetThemeAsync((ElementTheme)ViewModel.SelectedThemeIndex);
+
         // Save state
         var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
         localSettings.Values["FirstLaunch"] = false;
@@ -75,6 +80,7 @@ public sealed partial class OnboardingPage : Page // The 1st Backend for Onboard
 
         // Set as Window Content
         App.MainWindow.Content = shellPage;
+        await themeSelectorService.SetRequestedThemeAsync();
 
         // Force the window to update
         App.MainWindow.Activate();

@@ -136,23 +136,20 @@
                                                 Width="36"
                                                 Height="36"
                                                 Padding="0"
-                                                Background="Transparent"
-                                                BorderThickness="0"
                                                 Click="Repo_Click"
                                                 Content="&#xE71B;"
-                                                FontFamily="Segoe MDL2 Assets"
+                                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                                Style="{StaticResource DefaultButtonStyle}"
                                                 Tag="{x:Bind Metadata.Repo}"
                                                 ToolTipService.ToolTip="View Repository" />
                                             <Button
                                                 Width="36"
                                                 Height="36"
                                                 Padding="0"
-                                                Background="Transparent"
-                                                BorderThickness="0"
                                                 Click="Delete_Click"
                                                 Content="&#xE74D;"
-                                                FontFamily="Segoe MDL2 Assets"
-                                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                                Style="{StaticResource AccentButtonStyle}"
                                                 ToolTipService.ToolTip="Remove" />
                                         </StackPanel>
                                     </Grid>

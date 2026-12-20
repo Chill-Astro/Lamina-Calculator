@@ -18,8 +18,10 @@ public static class IconMessageDialog
         string? secondaryGlyph = null,
         string? secondaryStyleKey = null)
     {
+        ElementTheme requestedTheme = GetRequestedTheme(xamlRoot);
         var content = new StackPanel
         {
+            RequestedTheme = requestedTheme,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             Spacing = 18
         };
@@ -28,7 +30,7 @@ public static class IconMessageDialog
             FontFamily = (FontFamily)Application.Current.Resources["SymbolThemeFontFamily"],
             FontSize = 64,
             Glyph = iconGlyph,
-            Foreground = (Brush)Application.Current.Resources["AccentButtonBackground"],
+            Foreground = GetAccentButtonBrush(requestedTheme),
             HorizontalAlignment = HorizontalAlignment.Center
         });
         content.Children.Add(new TextBlock
@@ -63,7 +65,8 @@ public static class IconMessageDialog
         var dialog = new ContentDialog
         {
             Content = content,
-            XamlRoot = xamlRoot
+            XamlRoot = xamlRoot,
+            RequestedTheme = requestedTheme
         };
 
         ContentDialogResult result = ContentDialogResult.None;
@@ -83,6 +86,46 @@ public static class IconMessageDialog
 
         await dialog.ShowAsync();
         return result;
+    }
+
+    public static void ApplyTheme(ContentDialog dialog)
+    {
+        ElementTheme requestedTheme = GetRequestedTheme(dialog.XamlRoot);
+        dialog.RequestedTheme = requestedTheme;
+        if (dialog.Content is FrameworkElement content)
+            content.RequestedTheme = requestedTheme;
+    }
+
+    private static ElementTheme GetRequestedTheme(XamlRoot? xamlRoot)
+    {
+        if (xamlRoot?.Content is not FrameworkElement rootElement)
+            return ElementTheme.Default;
+
+        if (rootElement.RequestedTheme != ElementTheme.Default)
+            return rootElement.RequestedTheme;
+
+        return rootElement.ActualTheme == ElementTheme.Light
+            ? ElementTheme.Light
+            : ElementTheme.Dark;
+    }
+
+    private static Brush GetAccentButtonBrush(ElementTheme requestedTheme)
+    {
+        string themeKey = requestedTheme switch
+        {
+            ElementTheme.Light => "Light",
+            ElementTheme.Dark => "Dark",
+            _ => Application.Current.RequestedTheme == ApplicationTheme.Light ? "Light" : "Dark"
+        };
+
+        if (Application.Current.Resources.ThemeDictionaries[themeKey] is ResourceDictionary themeDictionary &&
+            themeDictionary.ContainsKey("AccentButtonBackground") &&
+            themeDictionary["AccentButtonBackground"] is Brush themeBrush)
+        {
+            return themeBrush;
+        }
+
+        return (Brush)Application.Current.Resources["AccentButtonBackground"];
     }
 
     public static Button CreateButton(string text, string glyph, string styleKey)

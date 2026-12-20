@@ -182,6 +182,7 @@ public sealed partial class ShellPage : Page
             Content = content,
             XamlRoot = App.MainWindow.Content.XamlRoot
         };
+        IconMessageDialog.ApplyTheme(_centeredPopupDialog);
         attachCloseHandler?.Invoke(CloseCenteredPopup);
         _centeredPopupDialog.Closed += (sender, args) =>
         {

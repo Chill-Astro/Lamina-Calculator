@@ -9,6 +9,7 @@ public class MicaService : IMicaService
 {
     private const string MicaSettingsKey = "AppBackdropIndex";
     private readonly ILocalSettingsService _localSettingsService;
+    public int CurrentBackdropIndex { get; private set; }
 
     public MicaService(ILocalSettingsService localSettingsService)
     {
@@ -18,6 +19,8 @@ public class MicaService : IMicaService
     public void SetBackdrop(int index)
     {
         if (App.MainWindow == null) return;
+
+        CurrentBackdropIndex = index;
 
         // 0: Mica Alt, 1: Mica, 2: Acrylic, 3: None
         App.MainWindow.SystemBackdrop = index switch

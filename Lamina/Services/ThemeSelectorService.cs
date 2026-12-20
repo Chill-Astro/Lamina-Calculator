@@ -46,11 +46,31 @@ public class ThemeSelectorService : IThemeSelectorService
 
     private async Task<ElementTheme> LoadThemeFromSettingsAsync()
     {
-        var themeName = await _localSettingsService.ReadSettingAsync<string>(SettingsKey);
-
-        if (Enum.TryParse(themeName, out ElementTheme cacheTheme))
+        // Themes are saved as their numeric enum value. Read that format first so
+        // newly opened Lamina windows use the same explicit theme as the current one.
+        try
         {
-            return cacheTheme;
+            ElementTheme savedTheme = await _localSettingsService.ReadSettingAsync<ElementTheme>(SettingsKey);
+            if (Enum.IsDefined(typeof(ElementTheme), savedTheme))
+                return savedTheme;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Older settings may have stored the enum name as a JSON string.
+        }
+
+        try
+        {
+            string? themeName = await _localSettingsService.ReadSettingAsync<string>(SettingsKey);
+            if (Enum.TryParse(themeName, out ElementTheme legacyTheme) &&
+                Enum.IsDefined(typeof(ElementTheme), legacyTheme))
+            {
+                return legacyTheme;
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Invalid or missing settings fall back to the system theme.
         }
 
         return ElementTheme.Default;

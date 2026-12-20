@@ -330,6 +330,7 @@ public sealed partial class DyNamoPage : Page
         ResultValueText.Text = value;
 
         ResultDialog.XamlRoot = this.XamlRoot;
+        Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
 
         await ResultDialog.ShowAsync();
     }

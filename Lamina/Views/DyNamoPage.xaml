@@ -48,7 +48,7 @@
                     x:Name="CalculateBtn"
                     HorizontalAlignment="Center"
                     Click="Calculate_Click"
-                    CornerRadius="8"
+                    CornerRadius="5"
                     Style="{StaticResource AccentButtonStyle}"
                     AutomationProperties.Name="Calculate">
                     <StackPanel Orientation="Horizontal" Spacing="8">

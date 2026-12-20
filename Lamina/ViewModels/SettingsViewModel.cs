@@ -56,15 +56,8 @@ public partial class SettingsViewModel : ObservableRecipient
         bool isWindows10 = Services.WindowsVersionService.IsWindows10();
         IsBackdropCardDisabled = isWindows10;
 
-        Task.Run(async () => {
-            var savedIndex = await _localSettingsService.ReadSettingAsync<int?>("AppBackdropIndex") ?? 0;
-            var finalIndex = isWindows10 ? 2 : savedIndex;
-            App.MainWindow.DispatcherQueue.TryEnqueue(() => {
-                SelectedBackdropIndex = finalIndex;
-                // Apply the backdrop immediately on UI thread
-                _micaService.SetBackdrop(finalIndex);
-            });
-        });
+        // The backdrop is initialized before any page is shown.
+        _selectedBackdropIndex = _micaService.CurrentBackdropIndex;
 
         AppVersionText = $" v{CurrentAppVersion}";
     }
@@ -501,6 +494,7 @@ public partial class SettingsViewModel : ObservableRecipient
             Content = panel,
             XamlRoot = App.MainWindow.Content.XamlRoot
         };
+        IconMessageDialog.ApplyTheme(progressDialog);
 
         cancelButton.Click += (_, _) =>
         {
@@ -812,6 +806,7 @@ public partial class SettingsViewModel : ObservableRecipient
                 (Style)Application.Current.Resources["AccentDismissDialogButtonStyle"],
             XamlRoot = App.MainWindow.Content.XamlRoot
         };
+        IconMessageDialog.ApplyTheme(dialog);
 
         await dialog.ShowAsync();
     }

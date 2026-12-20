@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Lamina.Activation;
 using Lamina.Contracts.Services;
 using Lamina.Contracts.Services;
+using Lamina.Helpers;
 using Lamina.Services;
 using Lamina.Models;
 using Lamina.ViewModels;
@@ -125,48 +126,58 @@ namespace Lamina
             AppInstance currentInstance = AppInstance.GetCurrent();
             AppActivationArguments activation = currentInstance.GetActivatedEventArgs();
 
-            // Register before showing the window. Further launches, including file opens,
-            // are redirected to this process instead of creating another window.
-            AppInstance primaryInstance = AppInstance.FindOrRegisterForKey("Lamina.SingleInstance");
-            if (!primaryInstance.IsCurrent)
-            {
-                try
-                {
-                    await primaryInstance.RedirectActivationToAsync(activation);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Couldn't redirect app activation: {ex}");
-                }
-
-                Exit();
-                return;
-            }
-
-            primaryInstance.Activated += AppInstance_Activated;
-
+            StorageFile? file = null;
             try
             {
-                StorageFile? file = await GetScriptieFileFromActivationAsync(activation);
+                file = await GetScriptieFileFromActivationAsync(activation);
                 if (file == null && !string.IsNullOrWhiteSpace(args.Arguments))
                 {
                     file = await GetScriptieFileFromPathArgumentAsync(args.Arguments);
                 }
-
-                if (file != null)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Initial scriptie file activation: {file.Path}");
-                    QueueScriptieFile(file);
-                }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Couldn't read file activation: {ex}");
+                System.Diagnostics.Debug.WriteLine($"Couldn't inspect startup activation: {ex}");
+            }
+
+            // Normal app launches get their own window. File opens and shortcut drops
+            // reuse any window that has already registered itself as a Lamina window.
+            if (file != null)
+            {
+                AppInstance? openWindow = AppInstance.GetInstances().FirstOrDefault(instance =>
+                    instance.Key.StartsWith("Lamina.Window.", StringComparison.Ordinal));
+
+                if (openWindow != null)
+                {
+                    try
+                    {
+                        await openWindow.RedirectActivationToAsync(activation);
+                        Exit();
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Couldn't redirect scriptie activation: {ex}");
+                    }
+                }
+            }
+
+            AppInstance windowInstance = AppInstance.FindOrRegisterForKey(
+                $"Lamina.Window.{Guid.NewGuid():N}");
+            windowInstance.Activated += AppInstance_Activated;
+
+            if (file != null)
+            {
+                System.Diagnostics.Debug.WriteLine($"Initial scriptie file activation: {file.Path}");
+                QueueScriptieFile(file);
             }
 
             base.OnLaunched(args);
 
-            // 1. Setup Backdrop/Theme Resources
+            // Load the user's appearance choices before showing any UI.
+            var themeSelectorService = App.GetService<IThemeSelectorService>();
+            await themeSelectorService.InitializeAsync();
+
             var micaService = App.GetService<IMicaService>();
             await micaService.LoadMicaSettingAsync();
 
@@ -182,6 +193,7 @@ namespace Lamina
             {
                 // Show Splash Flow
                 var splashScreen = new SplashPage();
+                splashScreen.RequestedTheme = themeSelectorService.Theme;
                 MainWindow.Content = splashScreen;
                 MainWindow.Activate();
 
@@ -319,6 +331,13 @@ namespace Lamina
                 // Returning User: Standard Calculator Launch
                 var shellViewModel = App.GetService<ShellViewModel>();
                 MainWindow.Content = new ShellPage(shellViewModel);
+            }
+
+            if (MainWindow.Content is FrameworkElement rootElement)
+            {
+                ElementTheme theme = App.GetService<IThemeSelectorService>().Theme;
+                rootElement.RequestedTheme = theme;
+                TitleBarHelper.UpdateTitleBar(theme);
             }
 
             MainWindow.Activate();

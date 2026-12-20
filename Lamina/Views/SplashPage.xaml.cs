@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using WinRT.Interop;
 using Microsoft.UI.Xaml.Navigation;
+using Lamina.Helpers;
 
 namespace Lamina.Views;
 
@@ -31,6 +32,7 @@ public sealed partial class SplashPage : Page
             var titleBar = appWindow.TitleBar;
             titleBar.ButtonBackgroundColor = Colors.Transparent;
             titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;            
+            TitleBarHelper.UpdateTitleBar(ActualTheme);
         }
 
         // Start the fade-in animation
