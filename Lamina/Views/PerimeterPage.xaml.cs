@@ -76,10 +76,17 @@ namespace Lamina.Views
             double b = InputB.Value;
             double perimeter = 0;
 
+            if (a < 0 || (InputB.Visibility == Visibility.Visible && b < 0))
+            {
+                temp = "";
+                await ShowResultPopup("Error:", "Negative Sides Entered", false);
+                return;
+            }
+
             if (double.IsNaN(a) || (InputB.Visibility == Visibility.Visible && double.IsNaN(b)))
             {
                 temp = "";
-                await ShowResultPopup("Error :", "Please Enter Valid Numbers", false);
+                await ShowResultPopup("Error :", "No Input Given", false);
                 return;
             }
 
@@ -110,20 +117,8 @@ namespace Lamina.Views
 
         private async System.Threading.Tasks.Task ShowResultPopup(string contextText, string actualValue, bool isSuccess)
         {
-            ResultLabel.Text = contextText;
-            ResultValueText.Text = actualValue;
-
-            // Visuals
-            CopyButton.Visibility = isSuccess ? Visibility.Visible : Visibility.Collapsed;
-
-            // Red has highest Wavelength so it's the color chosen for errors. ( I hope you remember Physics :D )
-            ResultValueText.Foreground = isSuccess
-                ? (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
-                : (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
-
-            ResultDialog.XamlRoot = this.Content.XamlRoot;
-            Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
-            await ResultDialog.ShowAsync();
+            await Lamina.Helpers.ScriptieResultDialog.ShowAsync(
+                this.Content.XamlRoot, contextText, actualValue, isSuccess);
         }
 
         private void CopyButton_Click(object sender, RoutedEventArgs e)

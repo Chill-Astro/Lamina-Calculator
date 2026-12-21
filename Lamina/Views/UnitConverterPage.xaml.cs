@@ -83,7 +83,7 @@ public sealed partial class UnitConverterPage : Page
     {
         if (!double.TryParse(ValueToConvert.Text, out double val))
         {
-            await ShowResultPopup("Input Issue:", "Please enter a valid number.", false);
+            await ShowResultPopup("Input Issue:", "No Input Given", false);
             return;
         }
 
@@ -113,26 +113,21 @@ public sealed partial class UnitConverterPage : Page
             }
 
             lastResult = result > 1000000 ? $"{result:G6} {toSym}" : $"{result:N4} {toSym}";
-            await ShowResultPopup($"{val} {fromSym} =", lastResult, true);
+            string resultHeading = category == "Data (Digital Storage)"
+                ? "CONVERTED STORAGE"
+                : $"CONVERTED {category}";
+            await ShowResultPopup(resultHeading, lastResult, true);
         }
         else
         {
-            await ShowResultPopup("Selection Issue :", "Please Select Both Units", false);
+            await ShowResultPopup("Selection Issue :", "Select Both Units", false);
         }
     }
 
     private async Task ShowResultPopup(string label, string value, bool isSuccess)
     {
-        ResultLabel.Text = label;
-        ResultValue.Text = value;
-        CopyButton.Visibility = isSuccess ? Visibility.Visible : Visibility.Collapsed;
-        ResultValue.Foreground = isSuccess
-            ? (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
-            : (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
-
-        ResultDialog.XamlRoot = this.Content.XamlRoot;
-        Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
-        await ResultDialog.ShowAsync();
+        await Lamina.Helpers.ScriptieResultDialog.ShowAsync(
+            this.Content.XamlRoot, label, value, isSuccess);
     }
 
     private void CopyButton_Click(object sender, RoutedEventArgs e)

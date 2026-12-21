@@ -64,7 +64,7 @@ namespace Lamina.Views
             if (double.IsNaN(p) || double.IsNaN(r) || double.IsNaN(t))
             {
                 temp = "";
-                await ShowResultPopup("Error :", "Please Fill All Fields", false);
+                await ShowResultPopup("Error :", "No Input Given", false);
                 return;
             }
 
@@ -77,7 +77,7 @@ namespace Lamina.Views
                         interest = (p * r * t) / 100.0;
                         totalAmount = p + interest;
                         temp = interest.ToString("N2");
-                        await ShowResultPopup($"Interest = {totalAmount:N2}", temp, true);
+                        await ShowFinanceResult(interest, p == 0 ? 0 : interest / p * 100);
                         break;
 
                     case "Compound Interest":
@@ -85,40 +85,40 @@ namespace Lamina.Views
                         totalAmount = p * Math.Pow((1 + (r / 100.0) / n), n * t);
                         interest = totalAmount - p;
                         temp = totalAmount.ToString("N2");
-                        await ShowResultPopup($"Compound Interest = {interest:N2}", temp, true);
+                        await ShowFinanceResult(interest, p == 0 ? 0 : interest / p * 100);
                         break;
 
                     case "Recurring Deposit":
                         interest = (p * t * (t + 1) / 24.0) * (r / 100.0);
                         totalAmount = (p * t) + interest;
                         temp = interest.ToString("N2");
-                        await ShowResultPopup($"Maturity Value = {totalAmount:N2}", temp, true);
+                        double investedAmount = p * t;
+                        await ShowFinanceResult(interest, investedAmount == 0 ? 0 : interest / investedAmount * 100);
                         break;
                 }
             }
             catch
             {
                 temp = "";
-                await ShowResultPopup("Error :", "Calculation failed", false);
+                await ShowResultPopup("Error :", "Calculation Error", false);
             }
         }
 
         private async System.Threading.Tasks.Task ShowResultPopup(string contextText, string actualValue, bool isSuccess)
         {
-            ResultLabel.Text = contextText;
-            ResultValueText.Text = actualValue;
+            await Lamina.Helpers.ScriptieResultDialog.ShowAsync(
+                this.Content.XamlRoot, contextText, actualValue, isSuccess);
+        }
 
-            // Visuals
-            CopyButton.Visibility = isSuccess ? Visibility.Visible : Visibility.Collapsed;
-
-            // Red has highest Wavelength so it's the color chosen for errors. ( I hope you remember Physics :D )
-            ResultValueText.Foreground = isSuccess
-                ? (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
-                : (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
-
-            ResultDialog.XamlRoot = this.Content.XamlRoot;
-            Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
-            await ResultDialog.ShowAsync();
+        private async System.Threading.Tasks.Task ShowFinanceResult(double interest, double profitPercent)
+        {
+            string interestRow = $"I = {interest:N2}";
+            string percentRow = $"P% = {profitPercent:N2}%";
+            await Lamina.Helpers.ScriptieResultDialog.ShowRowsAsync(
+                this.Content.XamlRoot,
+                "INTEREST & PROFIT %",
+                new[] { interestRow, percentRow },
+                $"{interestRow}{Environment.NewLine}{percentRow}");
         }
 
         private void CopyButton_Click(object sender, RoutedEventArgs e)

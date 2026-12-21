@@ -68,6 +68,7 @@ public static class IconMessageDialog
             XamlRoot = xamlRoot,
             RequestedTheme = requestedTheme
         };
+        ContentDialogPositionTracker.Track(dialog);
 
         ContentDialogResult result = ContentDialogResult.None;
         primaryButton.Click += (_, _) =>
@@ -90,6 +91,7 @@ public static class IconMessageDialog
 
     public static void ApplyTheme(ContentDialog dialog)
     {
+        ContentDialogPositionTracker.Track(dialog);
         ElementTheme requestedTheme = GetRequestedTheme(dialog.XamlRoot);
         dialog.RequestedTheme = requestedTheme;
         if (dialog.Content is FrameworkElement content)
@@ -126,6 +128,11 @@ public static class IconMessageDialog
         }
 
         return (Brush)Application.Current.Resources["AccentButtonBackground"];
+    }
+
+    public static Brush GetAccentButtonBrushForRoot(XamlRoot xamlRoot)
+    {
+        return GetAccentButtonBrush(GetRequestedTheme(xamlRoot));
     }
 
     public static Button CreateButton(string text, string glyph, string styleKey)

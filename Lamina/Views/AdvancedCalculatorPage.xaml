@@ -287,7 +287,7 @@
             IsTabStop="False">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="100" />
+                <RowDefinition Height="85" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
@@ -316,7 +316,8 @@
                         HorizontalAlignment="Stretch"
                         VerticalContentAlignment="Center"
                         Background="Transparent"
-                        BorderThickness="0"
+                        BorderThickness="1"
+                        CornerRadius="6"
                         FontSize="48"
                         FontWeight="SemiBold"
                         GotFocus="DisplayTextBox_GotFocus"
@@ -693,10 +694,13 @@
                             MinHeight="0"
                             Margin="0"
                             Padding="0"
+                            AutomationProperties.Name="Delete history"
                             Click="ClearHistoryButton_Click"
-                            Style="{StaticResource AccentButtonStyle}"
-                            AutomationProperties.Name="Delete history">
-                            <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="14" Glyph="&#xE74D;" />
+                            Style="{StaticResource AccentButtonStyle}">
+                            <FontIcon
+                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                FontSize="14"
+                                Glyph="&#xE74D;" />
                         </Button>
                     </Grid>
 
@@ -731,13 +735,16 @@
                                             Grid.Column="1"
                                             Margin="5"
                                             Padding="8,4"
+                                            AutomationProperties.Name="Use"
                                             Click="UseHistorySidebarButton_Click"
                                             FontSize="11"
                                             Style="{StaticResource AccentButtonStyle}"
-                                            Tag="{Binding}"
-                                            AutomationProperties.Name="Use">
+                                            Tag="{Binding}">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" Glyph="&#xE751;" />
+                                                <FontIcon
+                                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                                    FontSize="16"
+                                                    Glyph="&#xE751;" />
                                                 <TextBlock VerticalAlignment="Center" Text="Use" />
                                             </StackPanel>
                                         </Button>
@@ -753,15 +760,15 @@
                         Grid.Row="1"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Spacing="12"
                         IsHitTestVisible="False"
+                        Spacing="12"
                         Visibility="Collapsed">
                         <FontIcon
                             HorizontalAlignment="Center"
                             FontFamily="{StaticResource SymbolThemeFontFamily}"
                             FontSize="64"
-                            Glyph="&#xE81C;"
                             Foreground="{ThemeResource AccentButtonBackground}"
+                            Glyph="&#xE81C;"
                             Opacity="0.7" />
                         <TextBlock
                             HorizontalAlignment="Center"

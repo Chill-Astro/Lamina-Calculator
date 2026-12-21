@@ -24,7 +24,7 @@ public sealed partial class QuadEqnPage : Page
         if (double.IsNaN(a) || double.IsNaN(b) || double.IsNaN(c))
         {
             temp = "";
-            await ShowResultPopup("Incomplete Input", "Please Fill All Fields", false);
+            await ShowResultPopup("Incomplete Input", "No Input Given", false);
             return;
         }
 
@@ -71,23 +71,9 @@ public sealed partial class QuadEqnPage : Page
     }
 
     private async System.Threading.Tasks.Task ShowResultPopup(string contextText, string actualValue, bool isSuccess, bool isImaginary = false)
-    {      
-        ResultLabel.Text = contextText;    
-        ResultValueText.Text = actualValue; 
-
-        // Visuals
-        CopyButton.Visibility = isSuccess ? Visibility.Visible : Visibility.Collapsed;
-        ResultLabel.Foreground = isImaginary
-            ? (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"]
-            : (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
-
-        ResultValueText.Foreground = isSuccess
-            ? (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
-            : (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"];
-
-        ResultDialog.XamlRoot = this.Content.XamlRoot;
-        Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
-        await ResultDialog.ShowAsync();
+    {
+        await Lamina.Helpers.ScriptieResultDialog.ShowAsync(
+            this.Content.XamlRoot, contextText, actualValue, isSuccess);
     }
 
     private void CopyButton_Click(object sender, RoutedEventArgs e)

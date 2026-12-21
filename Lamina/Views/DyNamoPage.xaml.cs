@@ -99,9 +99,7 @@ public sealed partial class DyNamoPage : Page
         if (_currentScript?.Logic == null ||
             string.IsNullOrWhiteSpace(_currentScript.Logic.Output))
         {
-            await ShowResult(
-                _currentScript?.Logic?.Error ??
-                "Calculation Error");
+            await ShowResult("NCalc Error", isSuccess: false);
 
             return;
         }
@@ -125,7 +123,7 @@ public sealed partial class DyNamoPage : Page
                 _currentScript.Logic.Output,
                 parameters);
 
-            await ShowResult(result);
+            await ShowResult(result, isSuccess: true);
         }
         catch (Exception ex)
         {
@@ -133,9 +131,7 @@ public sealed partial class DyNamoPage : Page
             Debug.WriteLine(
                 $"DyNamo Calculation Error: {ex}");
 
-            await ShowResult(
-                _currentScript.Logic.Error ??
-                "Calculation Error");
+            await ShowResult("NCalc Error", isSuccess: false);
         }
     }
 
@@ -324,14 +320,9 @@ public sealed partial class DyNamoPage : Page
             value.Length - 2);
     }
 
-    private async Task ShowResult(string value)
+    private async Task ShowResult(string value, bool isSuccess)
     {
-        ResultLabel.Text = "Value Returned = ";
-        ResultValueText.Text = value;
-
-        ResultDialog.XamlRoot = this.XamlRoot;
-        Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
-
-        await ResultDialog.ShowAsync();
+        await Lamina.Helpers.ScriptieResultDialog.ShowAsync(
+            this.XamlRoot, "NCALC OUTPUT", value, isSuccess);
     }
 }

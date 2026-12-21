@@ -16,7 +16,7 @@ public sealed partial class BaseConverterPage : Page
 
         if (string.IsNullOrEmpty(input))
         {
-            await ShowResultPopup("Input Issue :", "Please Enter a Number", false);
+            await ShowResultPopup("Input Issue :", "No Input Given", false);
             return;
         }
 
@@ -34,11 +34,11 @@ public sealed partial class BaseConverterPage : Page
         }
         catch (FormatException)
         {
-            await ShowResultPopup("Issue :", "Invalid Digits for Selected Base ", false);
+            await ShowResultPopup("Issue :", "Invalid Digits for Selected Base", false);
         }
         catch (OverflowException)
         {
-            await ShowResultPopup("Issue :", "Number too Large", false);
+            await ShowResultPopup("Issue :", "Number Too Large", false);
         }
         catch (Exception)
         {
@@ -48,20 +48,8 @@ public sealed partial class BaseConverterPage : Page
 
     private async System.Threading.Tasks.Task ShowResultPopup(string label, string value, bool isSuccess)
     {
-        ResultLabel.Text = label;
-        ResultValueText.Text = value;
-
-        // Only show copy button on Success, as Success stands on the pillars of Failure.
-        CopyButton.Visibility = isSuccess ? Visibility.Visible : Visibility.Collapsed;
-
-        // Red has highest Wavelength so it's the color chosen for errors. ( I hope you remember Physics :D )
-        ResultValueText.Foreground = isSuccess
-            ? (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
-            : (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"]; // This makes it red
-
-        ResultDialog.XamlRoot = this.Content.XamlRoot;
-        Lamina.Helpers.IconMessageDialog.ApplyTheme(ResultDialog);
-        await ResultDialog.ShowAsync();
+        await Lamina.Helpers.ScriptieResultDialog.ShowAsync(
+            this.Content.XamlRoot, label, value, isSuccess);
     }
 
     private void CopyButton_Click(object sender, RoutedEventArgs e)

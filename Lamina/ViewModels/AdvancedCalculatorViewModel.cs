@@ -469,8 +469,8 @@ public partial class AdvancedCalculatorViewModel : ObservableObject
     private bool IsErrorState(string text)
     {
         return text == "NCalc Error ❌" ||
-               text == "Div By Zero Not Defined ❌" ||
-               text == "The Answer is Infinity ♾️" ||
+               text == "Division By 0 Not Defined ❌" ||
+               text == "Hypothetically, Infinity ♾️" ||
                text == "Bro, STOP Annoying my ALU! 😭" ||
                text == "Why don't you Define it? 🤔" ||
                text == "Go on. I have shut down my ALU... 😴";
@@ -676,11 +676,11 @@ public partial class AdvancedCalculatorViewModel : ObservableObject
 
         string errorMessage = _divisionByZeroCount switch
         {
-            5 => "The Answer is Infinity ♾️",
+            5 => "Hypothetically, Infinity ♾️",
             6 => "Bro, STOP Annoying my ALU! 😭",
             7 => "Why don't you Define it? 🤔",
             8 => "Go on. I have shut down my ALU... 😴",
-            _ => "Div By Zero Not Defined ❌"
+            _ => "Division By 0 Not Defined ❌"
         };
 
         DisplayText = errorMessage;
