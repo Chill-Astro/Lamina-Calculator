@@ -20,6 +20,14 @@ public sealed partial class OnboardingPage : Page // The 1st Backend for Onboard
         ViewModel = App.GetService<OnboardingViewModel>();
         this.InitializeComponent();
         this.Loaded += OnboardingPage_Loaded;
+        Slide2.SizeChanged += Slide2_SizeChanged;
+    }
+
+    private void Slide2_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool useStickyButton = e.NewSize.Height <= 650;
+        InlineNextButton.Visibility = useStickyButton ? Visibility.Collapsed : Visibility.Visible;
+        StickyNextButton.Visibility = useStickyButton ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnboardingPage_Loaded(object sender, RoutedEventArgs e)

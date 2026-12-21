@@ -40,7 +40,9 @@ public partial class SettingsViewModel : ObservableRecipient
     [ObservableProperty] private string _appVersionText;
     [ObservableProperty] private int _selectedThemeIndex;
     [ObservableProperty] private int _selectedBackdropIndex;
+    [ObservableProperty] private int _defaultCalculatorIndex;
     [ObservableProperty] private bool _isBackdropCardDisabled;
+    [ObservableProperty] private bool _isRememberLastOpened;
 
     public SettingsViewModel(IThemeSelectorService themeSelectorService, IMicaService micaService, ILocalSettingsService localSettingsService)
     {
@@ -51,6 +53,8 @@ public partial class SettingsViewModel : ObservableRecipient
 
         // Index for iLikeToFryMyEyes (Light) and Dark theme or whatever Binbows 11 says.
         _selectedThemeIndex = (int)_themeSelectorService.Theme;
+        _defaultCalculatorIndex = DefaultCalculatorPreference.GetIndex();
+        _isRememberLastOpened = DefaultCalculatorPreference.GetRememberLastOpened();
 
         // Check Windows version and handle Windows 10 restrictions
         bool isWindows10 = Services.WindowsVersionService.IsWindows10();
@@ -63,6 +67,16 @@ public partial class SettingsViewModel : ObservableRecipient
     }
 
     partial void OnSelectedThemeIndexChanged(int value) => _themeSelectorService.SetThemeAsync((ElementTheme)value);
+
+    partial void OnDefaultCalculatorIndexChanged(int value)
+    {
+        DefaultCalculatorPreference.SetIndex(value);
+        if (App.MainWindow.Content is Lamina.Views.ShellPage shellPage)
+            shellPage.SetDefaultCalculatorOrder(value);
+    }
+
+    partial void OnIsRememberLastOpenedChanged(bool value) =>
+        DefaultCalculatorPreference.SetRememberLastOpened(value);
 
     partial void OnSelectedBackdropIndexChanged(int value)
     {

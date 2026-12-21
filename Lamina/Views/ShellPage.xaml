@@ -64,13 +64,13 @@
             </NavigationView.Background>
 
             <NavigationView.MenuItems>
-                <NavigationViewItemHeader Content="Calculators" />
-                <NavigationViewItem x:Uid="Shell_Calculator" helpers:NavigationHelper.NavigateTo="Lamina.ViewModels.CalculatorViewModel">
+                <NavigationViewItemHeader x:Name="CalculatorsHeader" Content="Calculators" />
+                <NavigationViewItem x:Name="BasicCalculatorItem" x:Uid="Shell_Calculator" helpers:NavigationHelper.NavigateTo="Lamina.ViewModels.CalculatorViewModel">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource Lamina_Icons}" Glyph="&#xe230;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Uid="Shell_AdvancedCalculator" helpers:NavigationHelper.NavigateTo="Lamina.ViewModels.AdvancedCalculatorViewModel">
+                <NavigationViewItem x:Name="AdvancedCalculatorItem" x:Uid="Shell_AdvancedCalculator" helpers:NavigationHelper.NavigateTo="Lamina.ViewModels.AdvancedCalculatorViewModel">
                     <NavigationViewItem.Icon>
                         <FontIcon FontFamily="{StaticResource Lamina_Icons}" Glyph="&#xe90A;" />
                     </NavigationViewItem.Icon>

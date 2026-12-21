@@ -47,8 +47,8 @@
             <!--  Customization Page with Everything Ripped from Settings Page (lol)  -->
             <Grid
                 x:Name="Slide2"
-                Margin="24,40,24,24"
-                RowDefinitions="Auto,*"
+                Margin="0,40,0,24"
+                RowDefinitions="Auto,*,Auto"
                 Visibility="Collapsed">
                 <TextBlock
                     Margin="0,0,0,20"
@@ -60,11 +60,42 @@
                 <ScrollViewer
                     Grid.Row="1"
                     HorizontalScrollBarVisibility="Disabled"
-                    VerticalScrollBarVisibility="Auto">
-                    <StackPanel HorizontalAlignment="Center" Spacing="12">
+                    VerticalScrollBarVisibility="Hidden">
+                    <StackPanel
+                        MaxWidth="380"
+                        Padding="20"
+                        HorizontalAlignment="Stretch"
+                        Spacing="4">
                     <Border
-                        Width="280"
-                        Padding="12"
+                        HorizontalAlignment="Stretch"
+                        Padding="16"
+                        Background="{ThemeResource CardBackgroundFillColorDefault}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <FontIcon
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                FontSize="16"
+                                Glyph="&#xE8EF;" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Text="Default" />
+                            <ComboBox
+                                Grid.Column="2"
+                                MinWidth="120"
+                                SelectedIndex="{x:Bind ViewModel.SelectedDefaultCalculatorIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="Basic" />
+                                <ComboBoxItem Content="Advanced" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                    <Border
+                        HorizontalAlignment="Stretch"
+                        Padding="16"
                         Background="{ThemeResource CardBackgroundFillColorDefault}"
                         BorderBrush="{ThemeResource CardStrokeColorDefault}"
                         BorderThickness="1"
@@ -82,7 +113,7 @@
                                 Text="Theme" />
                             <ComboBox
                                 Grid.Column="2"
-                                Width="120"
+                                MinWidth="120"
                                 SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}">
                                 <ComboBoxItem Content="System" />
                                 <ComboBoxItem Content="Light" />
@@ -92,8 +123,8 @@
                     </Border>
 
                     <Border
-                        Width="280"
-                        Padding="12"
+                        HorizontalAlignment="Stretch"
+                        Padding="16"
                         Background="{ThemeResource CardBackgroundFillColorDefault}"
                         BorderBrush="{ThemeResource CardStrokeColorDefault}"
                         BorderThickness="1"
@@ -113,7 +144,7 @@
                                     Text="Backdrop" />
                                 <ComboBox
                                     Grid.Column="2"
-                                    Width="120"
+                                    MinWidth="120"
                                     SelectedIndex="{x:Bind ViewModel.SelectedBackdropIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Mica Alt" />
                                     <ComboBoxItem Content="Mica" />
@@ -123,8 +154,36 @@
                         </StackPanel>
                     </Border>
                     <Border
-                        Width="280"
-                        Padding="12"
+                        HorizontalAlignment="Stretch"
+                        Padding="16"
+                        Background="{ThemeResource CardBackgroundFillColorDefault}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <FontIcon
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                FontSize="16"
+                                Glyph="&#xE81C;" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Text="Remember Last Opened" />
+                            <ToggleSwitch
+                                Grid.Column="2"
+                                MinWidth="0"
+                                Margin="0,-6,0,-6"
+                                VerticalAlignment="Center"
+                                IsOn="{x:Bind ViewModel.IsRememberLastOpened, Mode=TwoWay}"
+                                OffContent=""
+                                OnContent="" />
+                        </Grid>
+                    </Border>
+                    <Border
+                        HorizontalAlignment="Stretch"
+                        Padding="16"
                         Background="{ThemeResource CardBackgroundFillColorDefault}"
                         BorderBrush="{ThemeResource CardStrokeColorDefault}"
                         BorderThickness="1"
@@ -144,14 +203,15 @@
                                 Grid.Column="2"
                                 MinWidth="0"
                                 Margin="0,-6,0,-6"
+                                VerticalAlignment="Center"
                                 IsOn="{x:Bind ViewModel.IsSplashEnabled, Mode=TwoWay}"
                                 OffContent=""
                                 OnContent="" />
                         </Grid>
                     </Border>
                     <Border
-                        Width="280"
-                        Padding="12"
+                        HorizontalAlignment="Stretch"
+                        Padding="16"
                         Background="{ThemeResource CardBackgroundFillColorDefault}"
                         BorderBrush="{ThemeResource CardStrokeColorDefault}"
                         BorderThickness="1"
@@ -171,24 +231,42 @@
                                 Grid.Column="2"
                                 MinWidth="0"
                                 Margin="0,-6,0,-6"
+                                VerticalAlignment="Center"
                                 IsOn="{x:Bind ViewModel.IsUpdateCheckEnabled, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}"
                                 OffContent=""
                                 OnContent="" />
                         </Grid>
                     </Border>
+                    <Button
+                        x:Name="InlineNextButton"
+                        Width="120"
+                        Height="50"
+                        Margin="0,8,0,0"
+                        HorizontalAlignment="Center"
+                        Click="Next_Click"
+                        Content="&#xE72A;"
+                        CornerRadius="8"
+                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                        FontSize="18"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    </StackPanel>
+                </ScrollViewer>
+
                 <Button
+                    x:Name="StickyNextButton"
+                    Grid.Row="2"
                     Width="120"
                     Height="50"
                     Margin="0,8,0,0"
                     HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
                     Click="Next_Click"
                     Content="&#xE72A;"
                     CornerRadius="8"
                     FontFamily="{StaticResource SymbolThemeFontFamily}"
                     FontSize="18"
-                    Style="{StaticResource AccentButtonStyle}" />
-                    </StackPanel>
-                </ScrollViewer>
+                    Style="{StaticResource AccentButtonStyle}"
+                    Visibility="Collapsed" />
 
 
             </Grid>

@@ -39,11 +39,53 @@ public sealed partial class ShellPage : Page
         App.MainWindow.SetTitleBar(AppTitleBar);
         AppTitleBarText.Text = "Lamina ✦";
 
-        // Start on the default Calculator
-        ViewModel.NavigationService.NavigateTo(typeof(CalculatorViewModel).FullName);
+        SetDefaultCalculatorOrder(DefaultCalculatorPreference.GetIndex());
+
+        string defaultPageKey = DefaultCalculatorPreference.GetIndex() == 1
+            ? typeof(AdvancedCalculatorViewModel).FullName!
+            : typeof(CalculatorViewModel).FullName!;
+        string? lastPageKey = DefaultCalculatorPreference.GetRememberLastOpened()
+            ? DefaultCalculatorPreference.GetLastPageKey()
+            : null;
+        bool resumedLastPage = false;
+        if (!string.IsNullOrWhiteSpace(lastPageKey))
+        {
+            try
+            {
+                resumedLastPage = ViewModel.NavigationService.NavigateTo(lastPageKey);
+            }
+            catch (ArgumentException)
+            {
+                // An old or removed page key should fall back to the selected default.
+            }
+        }
+
+        if (!resumedLastPage)
+            ViewModel.NavigationService.NavigateTo(defaultPageKey);
 
         RefreshImportedList();
         App.MainWindow.Activated += MainWindow_Activated;
+    }
+
+    public void SetDefaultCalculatorOrder(int defaultCalculatorIndex)
+    {
+        var menuItems = ViewModel.NavigationViewService.MenuItems;
+        if (menuItems == null)
+            return;
+
+        menuItems.Remove(BasicCalculatorItem);
+        menuItems.Remove(AdvancedCalculatorItem);
+
+        int insertIndex = menuItems.IndexOf(CalculatorsHeader) + 1;
+        NavigationViewItem first = defaultCalculatorIndex == 1
+            ? AdvancedCalculatorItem
+            : BasicCalculatorItem;
+        NavigationViewItem second = defaultCalculatorIndex == 1
+            ? BasicCalculatorItem
+            : AdvancedCalculatorItem;
+
+        menuItems.Insert(insertIndex, first);
+        menuItems.Insert(insertIndex + 1, second);
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

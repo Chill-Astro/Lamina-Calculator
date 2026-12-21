@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Lamina.Contracts.Services;
+using Lamina.Helpers;
 using Microsoft.UI.Xaml;
 
 namespace Lamina.ViewModels;
@@ -12,7 +13,13 @@ public partial class OnboardingViewModel : ObservableRecipient // The BEAUTIFUL 
     private int _selectedBackdropIndex;
 
     [ObservableProperty]
+    private int _selectedDefaultCalculatorIndex;
+
+    [ObservableProperty]
     private bool _isBackdropCardDisabled;
+
+    [ObservableProperty]
+    private bool _isRememberLastOpened;
 
     public OnboardingViewModel(IMicaService micaService)
     {
@@ -24,7 +31,15 @@ public partial class OnboardingViewModel : ObservableRecipient // The BEAUTIFUL 
 
         // App startup has already loaded and applied the saved backdrop.
         _selectedBackdropIndex = _micaService.CurrentBackdropIndex;
+        _selectedDefaultCalculatorIndex = DefaultCalculatorPreference.GetIndex();
+        _isRememberLastOpened = DefaultCalculatorPreference.GetRememberLastOpened();
     }
+
+    partial void OnSelectedDefaultCalculatorIndexChanged(int value) =>
+        DefaultCalculatorPreference.SetIndex(value);
+
+    partial void OnIsRememberLastOpenedChanged(bool value) =>
+        DefaultCalculatorPreference.SetRememberLastOpened(value);
 
     partial void OnSelectedBackdropIndexChanged(int value) // Backdrop Switch in Slide 2 on "Customise" Screen.
     {
