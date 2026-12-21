@@ -110,13 +110,13 @@
                     </Button>
                 </StackPanel>
 
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                     <Button
                         Grid.Column="0"
                         Height="40"
                         HorizontalAlignment="Stretch"
                         Command="{x:Bind ViewModel.OpenRepoCommand}"
-                        CornerRadius="8"
+                        CornerRadius="8,0,0,8"
                         Style="{StaticResource AccentButtonStyle}"
                         AutomationProperties.Name="Repository">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -130,7 +130,7 @@
                         Height="40"
                         HorizontalAlignment="Stretch"
                         Command="{x:Bind ViewModel.ShowLicenseCommand}"
-                        CornerRadius="8"
+                        CornerRadius="0,8,8,0"
                         Style="{StaticResource AccentButtonStyle}"
                         AutomationProperties.Name="MIT License">
                         <StackPanel Orientation="Horizontal" Spacing="8">

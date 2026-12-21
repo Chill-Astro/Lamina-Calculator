@@ -321,8 +321,7 @@ public sealed partial class ShellPage : Page
                         && string.Equals(installedScript?.Metadata?.Author?.Trim(), author,
                             StringComparison.OrdinalIgnoreCase);
 
-                    if (sameIdentity || string.Equals(installedFile.Name, file.Name,
-                            StringComparison.OrdinalIgnoreCase))
+                    if (sameIdentity)
                     {
                         duplicateFile = installedFile;
                         break;
@@ -341,8 +340,15 @@ public sealed partial class ShellPage : Page
                 return;
             }
 
-            string destinationName = duplicateFile?.Name ?? file.Name;
-            await file.CopyAsync(folder, destinationName, NameCollisionOption.ReplaceExisting);
+            if (duplicateFile != null)
+            {
+                await file.CopyAsync(folder, duplicateFile.Name, NameCollisionOption.ReplaceExisting);
+            }
+            else
+            {
+                // A filename collision does not make two modules the same; keep both installed.
+                await file.CopyAsync(folder, file.Name, NameCollisionOption.GenerateUniqueName);
+            }
 
             RefreshImportedList();
 
