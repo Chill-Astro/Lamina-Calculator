@@ -160,9 +160,9 @@
                             <FontIcon
                                 Margin="0,0,12,0"
                                 VerticalAlignment="Center"
-                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                FontFamily="/Assets/Fonts/Lamina_Fonts.ttf#Lamina_Fonts"
                                 FontSize="16"
-                                Glyph="&#xE8EF;" />
+                                Glyph="&#xE230;" />
                             <TextBlock
                                 Grid.Column="1"
                                 VerticalAlignment="Center"

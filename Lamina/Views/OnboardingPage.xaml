@@ -21,7 +21,7 @@
     </Page.Transitions>
 
     <Grid>
-        <!--  Welcome Slide with Lamina Ã¢Å“Â¦ BIG AND CENTRED  -->
+        <!--  Welcome Slide with Lamina ✦ BIG AND CENTRED  -->
         <Grid x:Name="SlidesContainer">
             <StackPanel
                 x:Name="Slide1"
@@ -66,189 +66,189 @@
                         Padding="20"
                         HorizontalAlignment="Stretch"
                         Spacing="4">
-                    <Border
-                        HorizontalAlignment="Stretch"
-                        Padding="16"
-                        Background="{ThemeResource CardBackgroundFillColorDefault}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
-                        BorderThickness="1"
-                        CornerRadius="8">
-                        <Grid ColumnDefinitions="Auto,*,Auto">
-                            <FontIcon
-                                Margin="0,0,12,0"
-                                VerticalAlignment="Center"
-                                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                FontSize="16"
-                                Glyph="&#xE8EF;" />
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="Default" />
-                            <ComboBox
-                                Grid.Column="2"
-                                MinWidth="120"
-                                SelectedIndex="{x:Bind ViewModel.SelectedDefaultCalculatorIndex, Mode=TwoWay}">
-                                <ComboBoxItem Content="Basic" />
-                                <ComboBoxItem Content="Advanced" />
-                            </ComboBox>
-                        </Grid>
-                    </Border>
-                    <Border
-                        HorizontalAlignment="Stretch"
-                        Padding="16"
-                        Background="{ThemeResource CardBackgroundFillColorDefault}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
-                        BorderThickness="1"
-                        CornerRadius="8">
-                        <Grid ColumnDefinitions="Auto,*,Auto">
-                            <FontIcon
-                                Margin="0,0,12,0"
-                                VerticalAlignment="Center"
-                                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                FontSize="16"
-                                Glyph="&#xE790;" />
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="Theme" />
-                            <ComboBox
-                                Grid.Column="2"
-                                MinWidth="120"
-                                SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}">
-                                <ComboBoxItem Content="System" />
-                                <ComboBoxItem Content="Light" />
-                                <ComboBoxItem Content="Dark" />
-                            </ComboBox>
-                        </Grid>
-                    </Border>
-
-                    <Border
-                        HorizontalAlignment="Stretch"
-                        Padding="16"
-                        Background="{ThemeResource CardBackgroundFillColorDefault}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Visibility="{x:Bind ViewModel.IsBackdropCardDisabled, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                        <StackPanel Spacing="8">
+                        <Border
+                            Padding="16"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefault}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <FontIcon
+                                    Margin="0,0,12,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="/Assets/Fonts/Lamina_Fonts.ttf#Lamina_Fonts"
+                                    FontSize="16"
+                                    Glyph="&#xE230;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="Default" />
+                                <ComboBox
+                                    Grid.Column="2"
+                                    MinWidth="120"
+                                    SelectedIndex="{x:Bind ViewModel.SelectedDefaultCalculatorIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="Basic" />
+                                    <ComboBoxItem Content="Advanced" />
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                        <Border
+                            Padding="16"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefault}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                            BorderThickness="1"
+                            CornerRadius="8">
                             <Grid ColumnDefinitions="Auto,*,Auto">
                                 <FontIcon
                                     Margin="0,0,12,0"
                                     VerticalAlignment="Center"
                                     FontFamily="{StaticResource SymbolThemeFontFamily}"
                                     FontSize="16"
-                                    Glyph="&#xEB42;" />
+                                    Glyph="&#xE790;" />
                                 <TextBlock
                                     Grid.Column="1"
                                     VerticalAlignment="Center"
-                                    Text="Backdrop" />
+                                    Text="Theme" />
                                 <ComboBox
                                     Grid.Column="2"
                                     MinWidth="120"
-                                    SelectedIndex="{x:Bind ViewModel.SelectedBackdropIndex, Mode=TwoWay}">
-                                    <ComboBoxItem Content="Mica Alt" />
-                                    <ComboBoxItem Content="Mica" />
-                                    <ComboBoxItem Content="Acrylic" />
+                                    SelectedIndex="{x:Bind ViewModel.SelectedThemeIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="System" />
+                                    <ComboBoxItem Content="Light" />
+                                    <ComboBoxItem Content="Dark" />
                                 </ComboBox>
                             </Grid>
-                        </StackPanel>
-                    </Border>
-                    <Border
-                        HorizontalAlignment="Stretch"
-                        Padding="16"
-                        Background="{ThemeResource CardBackgroundFillColorDefault}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
-                        BorderThickness="1"
-                        CornerRadius="8">
-                        <Grid ColumnDefinitions="Auto,*,Auto">
-                            <FontIcon
-                                Margin="0,0,12,0"
-                                VerticalAlignment="Center"
-                                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                FontSize="16"
-                                Glyph="&#xE81C;" />
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="Remember Last Opened" />
-                            <ToggleSwitch
-                                Grid.Column="2"
-                                MinWidth="0"
-                                Margin="0,-6,0,-6"
-                                VerticalAlignment="Center"
-                                IsOn="{x:Bind ViewModel.IsRememberLastOpened, Mode=TwoWay}"
-                                OffContent=""
-                                OnContent="" />
-                        </Grid>
-                    </Border>
-                    <Border
-                        HorizontalAlignment="Stretch"
-                        Padding="16"
-                        Background="{ThemeResource CardBackgroundFillColorDefault}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
-                        BorderThickness="1"
-                        CornerRadius="8">
-                        <Grid ColumnDefinitions="Auto,*,Auto">
-                            <FontIcon
-                                Margin="0,0,12,0"
-                                VerticalAlignment="Center"
-                                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                FontSize="16"
-                                Glyph="&#xE78B;" />
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="Splash Screen" />
-                            <ToggleSwitch
-                                Grid.Column="2"
-                                MinWidth="0"
-                                Margin="0,-6,0,-6"
-                                VerticalAlignment="Center"
-                                IsOn="{x:Bind ViewModel.IsSplashEnabled, Mode=TwoWay}"
-                                OffContent=""
-                                OnContent="" />
-                        </Grid>
-                    </Border>
-                    <Border
-                        HorizontalAlignment="Stretch"
-                        Padding="16"
-                        Background="{ThemeResource CardBackgroundFillColorDefault}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefault}"
-                        BorderThickness="1"
-                        CornerRadius="8">
-                        <Grid ColumnDefinitions="Auto,*,Auto">
-                            <FontIcon
-                                Margin="0,0,12,0"
-                                VerticalAlignment="Center"
-                                FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                FontSize="16"
-                                Glyph="&#xE8D8;" />
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="Disable Update Check" />
-                            <ToggleSwitch
-                                Grid.Column="2"
-                                MinWidth="0"
-                                Margin="0,-6,0,-6"
-                                VerticalAlignment="Center"
-                                IsOn="{x:Bind ViewModel.IsUpdateCheckEnabled, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}"
-                                OffContent=""
-                                OnContent="" />
-                        </Grid>
-                    </Border>
-                    <Button
-                        x:Name="InlineNextButton"
-                        Width="120"
-                        Height="50"
-                        Margin="0,8,0,0"
-                        HorizontalAlignment="Center"
-                        Click="Next_Click"
-                        Content="&#xE72A;"
-                        CornerRadius="8"
-                        FontFamily="{StaticResource SymbolThemeFontFamily}"
-                        FontSize="18"
-                        Style="{StaticResource AccentButtonStyle}" />
+                        </Border>
+
+                        <Border
+                            Padding="16"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefault}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Visibility="{x:Bind ViewModel.IsBackdropCardDisabled, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <FontIcon
+                                        Margin="0,0,12,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                        FontSize="16"
+                                        Glyph="&#xEB42;" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="Backdrop" />
+                                    <ComboBox
+                                        Grid.Column="2"
+                                        MinWidth="120"
+                                        SelectedIndex="{x:Bind ViewModel.SelectedBackdropIndex, Mode=TwoWay}">
+                                        <ComboBoxItem Content="Mica Alt" />
+                                        <ComboBoxItem Content="Mica" />
+                                        <ComboBoxItem Content="Acrylic" />
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            Padding="16"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefault}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <FontIcon
+                                    Margin="0,0,12,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="16"
+                                    Glyph="&#xE81C;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="Remember Last Opened" />
+                                <ToggleSwitch
+                                    Grid.Column="2"
+                                    MinWidth="0"
+                                    Margin="0,-6,0,-6"
+                                    VerticalAlignment="Center"
+                                    IsOn="{x:Bind ViewModel.IsRememberLastOpened, Mode=TwoWay}"
+                                    OffContent=""
+                                    OnContent="" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            Padding="16"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefault}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <FontIcon
+                                    Margin="0,0,12,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="16"
+                                    Glyph="&#xE78B;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="Splash Screen" />
+                                <ToggleSwitch
+                                    Grid.Column="2"
+                                    MinWidth="0"
+                                    Margin="0,-6,0,-6"
+                                    VerticalAlignment="Center"
+                                    IsOn="{x:Bind ViewModel.IsSplashEnabled, Mode=TwoWay}"
+                                    OffContent=""
+                                    OnContent="" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            Padding="16"
+                            HorizontalAlignment="Stretch"
+                            Background="{ThemeResource CardBackgroundFillColorDefault}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefault}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <FontIcon
+                                    Margin="0,0,12,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    FontSize="16"
+                                    Glyph="&#xE8D8;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="Disable Update Check" />
+                                <ToggleSwitch
+                                    Grid.Column="2"
+                                    MinWidth="0"
+                                    Margin="0,-6,0,-6"
+                                    VerticalAlignment="Center"
+                                    IsOn="{x:Bind ViewModel.IsUpdateCheckEnabled, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}"
+                                    OffContent=""
+                                    OnContent="" />
+                            </Grid>
+                        </Border>
+                        <Button
+                            x:Name="InlineNextButton"
+                            Width="120"
+                            Height="50"
+                            Margin="0,8,0,0"
+                            HorizontalAlignment="Center"
+                            Click="Next_Click"
+                            Content="&#xE72A;"
+                            CornerRadius="8"
+                            FontFamily="{StaticResource SymbolThemeFontFamily}"
+                            FontSize="18"
+                            Style="{StaticResource AccentButtonStyle}" />
                     </StackPanel>
                 </ScrollViewer>
 
