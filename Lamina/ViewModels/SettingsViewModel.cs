@@ -291,7 +291,7 @@ public partial class SettingsViewModel : ObservableRecipient
             if (!Version.TryParse(cleanVersion, out Version? latestVersion))
             {
                 if (isStartupCheck) return;
-                await ShowUpdaterMessageDialogAsync("\uE711", "Check Failed!");
+                await ShowUpdaterMessageDialogAsync("\uEA39", "Check Failed!");
                 return;
             }
             onlineLatestVersion = latestVersion;
@@ -387,7 +387,7 @@ public partial class SettingsViewModel : ObservableRecipient
                 Debug.WriteLine($"Startup update check failed: {ex.Message}");
                 return;
             }
-            await ShowUpdaterMessageDialogAsync("\uE711", "Update Check Failed!");
+            await ShowUpdaterMessageDialogAsync("\uEA39", "Update Check Failed!");
         }
         finally
         {
@@ -656,7 +656,7 @@ public partial class SettingsViewModel : ObservableRecipient
     {
         await ShowIconPromptAsync(
             glyph,
-            message,
+            message.ToUpperInvariant(),
             "Close",
             "\uE711",
             "AccentButtonStyle");
@@ -814,7 +814,7 @@ public partial class SettingsViewModel : ObservableRecipient
         var dialog = new ContentDialog
         {
             Title = title,
-            Content = title == "Update Failed" ? content : "Searching for Latest Release.... ♪(´▽｀)\n\n" + content,
+            Content = title == "Update Failed" ? content.ToUpperInvariant() : "Searching for Latest Release.... ♪(´▽｀)\n\n" + content,
             CloseButtonText = "Close",
             CloseButtonStyle =
                 (Style)Application.Current.Resources["AccentDismissDialogButtonStyle"],

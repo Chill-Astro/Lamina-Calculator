@@ -36,7 +36,7 @@ public static class ScriptieResultDialog
             });
             content.Children.Add(new TextBlock
             {
-                Text = value,
+                Text = value.ToUpperInvariant(),
                 FontSize = 36,
                 FontWeight = Microsoft.UI.Text.FontWeights.Bold,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -74,7 +74,7 @@ public static class ScriptieResultDialog
             });
             content.Children.Add(new TextBlock
             {
-                Text = value,
+                Text = value.ToUpperInvariant(),
                 FontSize = 18,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 TextAlignment = TextAlignment.Center,
@@ -117,7 +117,7 @@ public static class ScriptieResultDialog
         {
             values.Children.Add(new TextBlock
             {
-                Text = row,
+                Text = row.ToUpperInvariant(),
                 FontSize = 24,
                 FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center,

@@ -368,7 +368,7 @@ public sealed partial class ShellPage : Page
         await IconMessageDialog.ShowAsync(
             App.MainWindow.Content.XamlRoot,
             glyph,
-            message,
+            glyph == "\uEA39" ? message.ToUpperInvariant() : message,
             "Close",
             "\uE711",
             "AccentButtonStyle");
