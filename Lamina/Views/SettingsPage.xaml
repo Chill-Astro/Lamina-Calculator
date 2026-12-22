@@ -141,7 +141,7 @@
                                 FontFamily="/Assets/Fonts/Lamina_Fonts.ttf#Lamina_Fonts"
                                 FontSize="24"
                                 Glyph="&#xE90F;" />
-                            <TextBlock VerticalAlignment="Center" Text="MIT License" />
+                            <TextBlock VerticalAlignment="Center" Text="Licenses" />
                         </StackPanel>
                     </Button>
                 </Grid>

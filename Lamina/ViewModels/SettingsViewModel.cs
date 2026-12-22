@@ -103,8 +103,6 @@ public partial class SettingsViewModel : ObservableRecipient
     [RelayCommand]
     private Task ShowLicense()
     {
-        const string licenseText = "MIT License\n\nCopyright (c) 2027 Chill-Astro Software\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.";
-
         var licenseContent = new Grid
         {
             RowDefinitions =
@@ -116,7 +114,7 @@ public partial class SettingsViewModel : ObservableRecipient
         };
         licenseContent.Children.Add(new TextBlock
         {
-            Text = "MIT License",
+            Text = "License & Credits",
             FontSize = 18,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -124,16 +122,83 @@ public partial class SettingsViewModel : ObservableRecipient
             Margin = new Thickness(0, 0, 0, 12)
         });
 
-        var licenseTextBlock = new TextBlock
+        var paragraph = new Microsoft.UI.Xaml.Documents.Paragraph();
+
+        // Chill-Astro MIT License
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "MIT License\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "Copyright (c) 2027 Chill-Astro Software\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\n" });
+
+        // Microsoft MIT License
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "Copyright (c) Microsoft Corporation. All rights reserved.\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "MIT License\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "Permission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "The above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\n" });
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n" });
+
+        // Attribution with hyperlinks (bullet points)
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "• Icons from " });
+        var svgRepoLink = new Microsoft.UI.Xaml.Documents.Hyperlink
         {
-            Text = licenseText,
+            NavigateUri = new Uri("https://www.svgrepo.com/")
+        };
+        svgRepoLink.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "SVG REPO" });
+        svgRepoLink.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://www.svgrepo.com/"));
+        paragraph.Inlines.Add(svgRepoLink);
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "\n" });
+
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "• Font Produced using " });
+        var icomoonLink = new Microsoft.UI.Xaml.Documents.Hyperlink
+        {
+            NavigateUri = new Uri("https://icomoon.io/")
+        };
+        icomoonLink.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "Icomoon" });
+        icomoonLink.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://icomoon.io/"));
+        paragraph.Inlines.Add(icomoonLink);
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "\n" });
+
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "• Installer using " });
+        var innoLink = new Microsoft.UI.Xaml.Documents.Hyperlink
+        {
+            NavigateUri = new Uri("https://jrsoftware.org/isinfo.php")
+        };
+        innoLink.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "Inno Setup by JRSoftware" });
+        innoLink.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://jrsoftware.org/isinfo.php"));
+        paragraph.Inlines.Add(innoLink);
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "\n" });
+
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "• Some glyphs from " });
+        var calcLink = new Microsoft.UI.Xaml.Documents.Hyperlink
+        {
+            NavigateUri = new Uri("https://github.com/microsoft/calculator")
+        };
+        calcLink.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "Microsoft Calculator" });
+        calcLink.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://github.com/microsoft/calculator"));
+        paragraph.Inlines.Add(calcLink);
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "\n" });
+
+        paragraph.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "• Currency Rates by Free Plan of " });
+        var apiLink = new Microsoft.UI.Xaml.Documents.Hyperlink
+        {
+            NavigateUri = new Uri("https://app.exchangerate-api.com")
+        };
+        apiLink.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "ExchangeRate API" });
+        apiLink.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://app.exchangerate-api.com"));
+        paragraph.Inlines.Add(apiLink);
+
+        var licenseRichTextBlock = new RichTextBlock
+        {
             TextWrapping = TextWrapping.Wrap,
             FontSize = 13
         };
+        licenseRichTextBlock.Blocks.Add(paragraph);
+
         var licenseScrollViewer = new ScrollViewer
         {
             MaxHeight = 320,
-            Content = licenseTextBlock,
+            Content = licenseRichTextBlock,
             VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
             VerticalScrollMode = ScrollMode.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
