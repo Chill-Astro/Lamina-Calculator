@@ -8,7 +8,7 @@
   
 Lamina ✦ is an **Open-source WinUI 3 Calculator** for **Windows 11** AND **Windows 10** featuring a **Standard Calculator**, An **NCalc-Based Advanced Calculator**, **Persistent History**, **Customization**, and having support **Built-in** & **User-made**  `"Scripties"`.
   
-**Target OS:** **Windows 11** & **Windows 10** |  **Latest Stable Version:** **v11.28000.21.0**
+**Target OS:** **Windows 11** & **Windows 10** |  **Latest Stable Version:** **v11.28000.22.0**
 
 **App Execution Aliases :** `lamina.exe` & `lmna.exe` 
 
@@ -101,7 +101,7 @@ Categories :
 
 <H2>
 
-v`11`.`28000`.`20`.`0`
+v`11`.`28000`.`22`.`0`
 
 </H2>
 
@@ -109,7 +109,7 @@ v`11`.`28000`.`20`.`0`
 
 - `11` -> Target OS is Windows 11
 - `28000` -> Release SDK Version ( 28000.xxxx Versions of Windows 11 SDK )
-- `21` -> Release Index
+- `22` -> Release Index
 - `0` -> Filler Number I couldn't Edit. 💀
 
 ---
