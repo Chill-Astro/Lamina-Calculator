@@ -287,7 +287,7 @@
             IsTabStop="False">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="85" />
+                <RowDefinition Height="100" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
@@ -317,7 +317,6 @@
                         VerticalContentAlignment="Center"
                         Background="Transparent"
                         BorderThickness="1"
-                        CornerRadius="6"
                         FontSize="48"
                         FontWeight="SemiBold"
                         GotFocus="DisplayTextBox_GotFocus"
@@ -708,8 +707,7 @@
                     <ScrollViewer
                         x:Name="HistoryScrollViewer"
                         Grid.Row="1"
-                        VerticalScrollBarVisibility="Hidden"
-                        VerticalScrollMode="Auto">
+                        VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="HistorySidebarList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

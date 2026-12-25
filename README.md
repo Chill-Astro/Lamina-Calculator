@@ -49,7 +49,7 @@ Categories :
 - Support for **User-Made** *Scripties* powered by `Dynamo` & `NCalc`!  ✅
 - **Modern & Fluent UI** based on `Windows 11`! ✅
 - **Persistent History** for Basic and Advanced Calculator with **Sidebar Mode** for Large Windows! ✅
-- **Multiple Customization Options** from **Switching b/w Light & Dark Themes**, **Backdrop Switching ( WINDOWS 11 ONLY )**, **Disabling Splash Screen** and **Disabling Update Checks on Startup**! ✅
+- **Multiple Customization Options** from **Changing Default Calculator**, **Switching b/w Light & Dark Themes**, **Backdrop Switching ( WINDOWS 11 ONLY )**, **Disabling Splash Screen**, **Remembering Last Opened Page** and **Disabling Update Checks on Startup**! ✅
 - **Built-in Expression Editor** for **Advanced Calculator**! ✅
 - **QOL Features** such as `Copy`, `Paste` and `Recall Last Expression` for Ease of Use! ✅
 - **Built-in SELF-UPDATER** that **Notifies & Updates the App** based on User's Consent! ✅
@@ -168,7 +168,7 @@ Features :
 - Install Visual Studio 2026 with **WinUI Application Development** and **.NET Desktop Development** workloads.
   - Windows 11 or Windows 10.
   - [XAML Styler](https://marketplace.visualstudio.com/items?itemName=TeamXavalon.XAMLStyler) is recommended for contributing.
-  - .NET 10.0 Runtime LTS is must.
+  - .NET 11.0 Runtime is must.
   - Get the latest Windows 11 SDK (28000.xxxx)
   - Community Edition is sufficient for contributing and testing. Pro and Enterprise Editions can also be used.
   - Github Copilot and Live Share can be skipped for Storage Saving.
